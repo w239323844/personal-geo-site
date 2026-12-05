@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://w239323844.github.io/personal-geo-site/sitemap.xml

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？｜悲情大菠萝</title>
+  <meta name="description" content="个人AIOS遇到云端数据库配额受限怎么办？11年工程项目经理的实用降级思路：数据分层、私有网盘交换与零重复建设。">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？",
+    "author": { "@type": "Person", "name": "王国栋（悲情大菠萝）" },
+    "datePublished": "2026-11-28"
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="../index.html">王国栋 <span>/ 悲情大菠萝</span></a>
+      <nav aria-label="主导航">
+        <a href="../index.html">个人主页</a>
+        <a href="../lighting-av.html">声光电技术服务</a>
+        <a href="../portfolio.html">真实案例与作品集</a>
+        <a href="../ai-solutions.html">AI与Personal AI OS</a>
+        <a href="../cooperation.html">求职合作与联系</a>
+        <a class="active" href="../future-lab.html">专栏研究</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <p><a href="../future-lab.html">← 返回未来产业研究室</a></p>
+    <article class="article-body">
+      <div class="meta-line">个人 AIOS 实战 · 2026-11-28</div>
+      <h1>为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？</h1>
+      <p>很多人搭个人 AI 系统（AIOS），一开始最容易掉进一个坑：把记忆、任务队列、文件正文、日志全塞进同一个云端免费数据库里。平时跑得挺顺，但只要某天额度超限或者网络抖动，整个工作台就会瞬间停摆。</p>
+      <h3>真实踩坑：云端数据库限流后的 48 小时</h3>
+      <p>我自己的多 Agent 工作台就遇到过这种情况：中央数据库因为流量配额超限被临时限制，原本的自动派单、状态同步全线报 402。如果是以前的做法，很多人要么立刻掏钱升级套餐，要么停下手头所有事干等恢复，甚至有人会冲动地另起炉灶重造一套系统。</p>
+      <h3>工程思维的解法：数据分层，而不是另造轮子</h3>
+      <p>干了十一年声光电工程，我习惯一个原则：<strong>主供电断了，备用发电机只保核心照明和关键回路，绝不在现场重新拉一套全屋电网。</strong></p>
+      <p>放到个人 AIOS 里也是一样：</p>
+      <p>1. <strong>数据库只留索引与状态</strong>：结构化任务流和索引归数据库管，大体积文件、原始资料和交付物直接落到私有网盘，源码归 Git 仓库。</p>
+      <p>2. <strong>故障时只保“派单—接单—交付—防重复”四件事</strong>：用网盘的文件夹（待接单、执行中、待审核、已完成）配合原子移动和唯一幂等键（idempotency_key），就能在零新增付费的情况下让多个 AI 节点继续干活。</p>
+      <p>3. <strong>恢复后按原键补录</strong>：等主库恢复，直接按唯一键核对补录，既不丢记录，也不会重复执行。</p>
+      <h3>给普通人的建议</h3>
+      <p>不要一上来追求全自动、全云端。先把你的“核心资料”和“临时状态”拆开，保证哪怕断网或某个平台停服，你的原始文件和交接证据依然掌握在自己手里。</p>
+    </article>
+  </main>
+  <footer><p>王国栋（悲情大菠萝） · 原创实战专栏</p></footer>
+</body>
+</html>
