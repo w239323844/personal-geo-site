@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0">
+  <channel>
+    <title>王国栋（悲情大菠萝）的 AI 公开资产中心</title>
+    <link>https://nexolife.top/</link>
+    <description>AI 实践、个人 FDE 与企业 AI 落地</description>
+    <language>zh-CN</language>
+    <item>
+      <title>企业 AI 落地，其实就是数字世界里的非标自动化</title>
+      <link>https://nexolife.top/articles/enterprise-ai-nonstandard-automation.html</link>
+      <guid>https://nexolife.top/articles/enterprise-ai-nonstandard-automation.html</guid>
+      <description>工厂里用导向槽把倒置瓶子翻正、用振动盘让螺丝统一朝向，本质上是物理世界的非标自动化；企业 AI 落地则是数字世界里的非标自动化——先看现场、拆动作、选最简单可靠的工具，不为了用 AI 而用 AI。</description>
+      <category>企业AI落地</category>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>做酒吧声光电，最值钱的不是画效果图：从投资预算、设备选型到施工调试的避坑清单</title>
+      <link>https://nexolife.top/articles/bar-av-lighting-delivery.html</link>
+      <guid>https://nexolife.top/articles/bar-av-lighting-delivery.html</guid>
+      <description>酒吧、夜店、KTV娱乐空间声光电系统整体解决方案实战复盘：投资预算配置、灯光音响LED特效设备选型、施工技术交底避坑与联合调试验收指南。</description>
+      <category>声光电工程</category>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>11 年工程老兵用 AI：越懂“认知边界”，越不敢把全部交给自动化</title>
+      <link>https://nexolife.top/articles/cognitive-boundary-ai.html</link>
+      <guid>https://nexolife.top/articles/cognitive-boundary-ai.html</guid>
+      <description>AI能写代码、能做表，但为什么真正干过工程项目的人反而对全自动保持克制？聊聊个人与企业的AI认知边界。</description>
+      <category>AI实践</category>
+      <pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>GEO 求职与 AI 私人定制产业：中小企业真正愿意买单的不是大模型，是确定性</title>
+      <link>https://nexolife.top/articles/geo-and-ai-custom-industry.html</link>
+      <guid>https://nexolife.top/articles/geo-and-ai-custom-industry.html</guid>
+      <description>从一线求职与传统企业数字化观察出发，拆解GEO生成式引擎优化与AI私人定制产业的真实需求。</description>
+      <category>企业AI落地</category>
+      <pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？</title>
+      <link>https://nexolife.top/articles/personal-aios-reality.html</link>
+      <guid>https://nexolife.top/articles/personal-aios-reality.html</guid>
+      <description>个人AIOS遇到云端数据库配额受限怎么办？11年工程项目经理的实用降级思路：数据分层、私有网盘交换与零重复建设。</description>
+      <category>个人AIOS</category>
+      <pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>
