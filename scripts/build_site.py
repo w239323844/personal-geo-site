@@ -18,8 +18,8 @@ DEFAULT_URL = 'https://nexolife.top'
 AUTHOR = '王国栋（悲情大菠萝）'
 SITE_TITLE = f'{AUTHOR}的 AI 公开资产中心'
 NAV = dict(zip(
-    ('index', 'blog', 'projects', 'lab', 'videos', 'services', 'about'),
-    ('首页', '博客', '项目', '实验室', '视频作品', '企业服务', '关于我'),
+    ('index', 'blog', 'projects', 'lab', 'videos', 'services', 'personal-services', 'about'),
+    ('首页', '博客', '项目', '实验室', '视频作品', '企业服务', '找我帮忙', '关于我'),
 ))
 LEGACY_PAGES = {
     'lighting-av': 'services', 'portfolio': 'projects', 'ai-solutions': 'projects',
