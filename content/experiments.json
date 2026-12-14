@@ -1,0 +1,29 @@
+[
+  {
+    "id": "reading",
+    "title": "一篇文章，两种阅读节奏",
+    "version": "1.0",
+    "status": "已使用",
+    "detail": "同一份母稿放在手机和桌面上，先检查标题有没有被裁掉，再看段落间能不能停一口气。这里保留完整正文，封面和插图各用自己的比例。",
+    "post": "ai-productivity-illusion",
+    "url": ""
+  },
+  {
+    "id": "offline",
+    "title": "断网时，工作还能不能接着做？",
+    "version": "1.0",
+    "status": "已使用",
+    "detail": "把长文和过程记录分开。即使云端暂时不可用，也能从原文件继续，恢复后再逐项核对。最容易漏掉的是已经完成、还没有标记的工作。",
+    "post": "personal-aios-reality",
+    "url": ""
+  },
+  {
+    "id": "rule",
+    "title": "报价表里，哪些步骤不必交给 AI？",
+    "version": "1.0",
+    "status": "实验中",
+    "detail": "同一组数量和单价，改用公式重算，再检查边界数量下的结果。计算交给确定的规则，模型负责理解文字里的例外，最后由人复核。",
+    "post": "enterprise-ai-nonstandard-automation",
+    "url": ""
+  }
+]

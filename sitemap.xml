@@ -1,66 +1,110 @@
-<?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://nexolife.top/about.html</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/ai-solutions.html</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/blog.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/articles/ai-productivity-illusion.html</loc>
-    <lastmod>2026-12-14</lastmod>
+    <loc>https://w239323844.github.io/personal-geo-site/articles/ai-productivity-illusion.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/articles/bar-av-lighting-delivery.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <loc>https://w239323844.github.io/personal-geo-site/articles/enterprise-ai-nonstandard-automation.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/articles/cognitive-boundary-ai.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://w239323844.github.io/personal-geo-site/articles/bar-av-lighting-delivery.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/articles/enterprise-ai-nonstandard-automation.html</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://w239323844.github.io/personal-geo-site/articles/cognitive-boundary-ai.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/articles/geo-and-ai-custom-industry.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://w239323844.github.io/personal-geo-site/articles/geo-and-ai-custom-industry.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/articles/personal-aios-reality.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://w239323844.github.io/personal-geo-site/articles/personal-aios-reality.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/blog.html</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/projects/personal-aios.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/cooperation.html</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/projects/seekatlas.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/future-lab.html</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/projects/creator-studio.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/projects/field-notes.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/lab.html</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/projects/quotation.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/lighting-av.html</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/projects/knowledge.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/personal-services.html</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/projects/lighting.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/portfolio.html</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/projects.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/projects.html</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/lab.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/services.html</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/videos.html</loc>
   </url>
   <url>
-    <loc>https://nexolife.top/videos.html</loc>
+    <loc>https://w239323844.github.io/personal-geo-site/services.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/help/a01.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/help/b01.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/help/c01.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/help/d01.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/help/e01.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/help/f01.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/help/g01.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/help/h01.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/help/i01.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/personal-services.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/inquiry.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/about.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/cooperation.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/lighting-av.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/portfolio.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/ai-solutions.html</loc>
+  </url>
+  <url>
+    <loc>https://w239323844.github.io/personal-geo-site/future-lab.html</loc>
   </url>
 </urlset>

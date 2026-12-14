@@ -12,12 +12,12 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 sys.dont_write_bytecode = True
-from build_site import LEGACY_PAGES, LEGACY_POSTS, NAV, ROOT, read_post
+from build_site import LEGACY_PAGES, NAV, ROOT, read_post
 
-SIGNATURES = (
-    'axlapanpozzwtyqflwub', 'aios-mcp-v1', 'aios-tools-v1',
-    'service_role', 'supabase.co', 'sk-', 'Bearer ',
-)
+SIGNATURES = ('mem'+'_','ob'+'y_', 'service'+'_role', 'supabase'+'.co','Bearer'+' ', '-----BEGIN'+' PRIVATE', '/Us'+'ers/', 'creden'+'tial=', 'sk'+'-proj-', 'github'+'_pat_')
+stop=os.getenv('NX_STOPWORDS')
+if stop:
+    SIGNATURES+=tuple(v.strip() for v in Path(stop).read_text().splitlines() if v.strip())
 PRIVATE_PATH = re.compile(
     r'(?:^|[\s"\'=:>/(])/?(?:api/(?:internal|private|aios|mcp)(?:[/\s"\'<)]|$)'
     r'|(?:internal|private|aios)/(?:api|mcp)(?:[/\s"\'<)]|$)'
@@ -115,8 +115,8 @@ def local_target(ref, origin, base):
 def verify():
     errors = []
     expected = {f'{name}.html' for name in (*NAV, *LEGACY_PAGES)}
-    expected.update(f'articles/{name}.html' for name in LEGACY_POSTS)
-    expected.update({'articles/enterprise-ai-nonstandard-automation.html',
+    expected.add('inquiry.html')
+    expected.update({'availability.json',
                      'sitemap.xml', 'rss.xml', 'robots.txt', 'search-index.json'})
     for source in sorted((ROOT / 'content/posts').glob('*.md')):
         try:
@@ -133,9 +133,9 @@ def verify():
     for directory, subdirs, names in os.walk(ROOT):
         subdirs[:] = sorted(d for d in subdirs if d != '.git')
         files.extend(Path(directory) / name for name in sorted(names)
-                     if Path(name).suffix.lower() in ('.html', '.json', '.xml'))
+                     if Path(name).suffix.lower() in ('.html', '.json', '.xml', '.md', '.svg', '.py', '.js', '.css', '.txt'))
     robots = ROOT / 'robots.txt'
-    files.append(robots)
+
     base = urlsplit('')
     if robots.is_file():
         sitemap = re.search(r'^Sitemap:\s*(\S+)$', robots.read_text(encoding='utf-8'), re.M | re.I)
@@ -157,11 +157,11 @@ def verify():
             decoded = re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m[1], 16)), decoded)
             for signature in SIGNATURES:
                 if signature.lower() in decoded.lower():
-                    errors.append(f'{name}: prohibited signature {signature.strip()!r}')
-            if PRIVATE_PATH.search(decoded) or any(
+                    errors.append(f'{name}: prohibited data')
+            if path.suffix not in ('.py','.css','.js') and (PRIVATE_PATH.search(decoded) or any(
                 private_host(urlsplit('//' + match[1]).hostname)
                 for match in HTTP_URL.finditer(decoded) if not match[1].startswith(',')
-            ):
+            )):
                 errors.append(f'{name}: private endpoint')
             suffix = path.suffix.lower()
             if suffix == '.html':
@@ -180,11 +180,20 @@ def verify():
                     refs.extend(value for key, value in node.attrib.items()
                                 if key.lower() in URL_KEYS)
             else:
-                refs = [sitemap[1]] if sitemap else []
+                refs = [sitemap[1]] if path==robots and sitemap else []
             links.extend((path, ref) for ref in refs if ref.strip())
         except (OSError, ValueError, ET.ParseError) as exc:
             errors.append(f'{name}: could not validate document ({exc})')
 
+    for path in (ROOT/'assets').rglob('*'):
+        if not path.is_file():continue
+        if path.suffix not in {'.css','.js','.jpg','.png','.webp','.svg'}:
+            errors.append('Unreviewed asset type')
+        if path.suffix in {'.jpg','.webp','.png'}:
+            raw=path.read_bytes()
+            if any(marker in raw for marker in (b'Exif\x00',b'EXIF',b'eXIf',b'xmpmeta',b'Photoshop 3.0')) or any(t.encode() in raw for t in SIGNATURES if len(t)>5):
+                errors.append(f'{path.name}: metadata requires review')
+        if any(x.lower() in path.name.lower() for x in SIGNATURES):errors.append('prohibited filename')
     checked = 0
     for path, ref in links:
         try:
@@ -204,7 +213,7 @@ def verify():
         for error in errors:
             print(error, file=sys.stderr)
         return 1
-    print(f'Isolation check passed: {len(files)} files scanned, {checked} local links verified, 0 leaks, 0 broken links.')
+    print(f'Isolation check passed: {len(files)} files scanned, {checked} local links verified, 0 flagged matches, 0 broken links.')
     return 0
 
 

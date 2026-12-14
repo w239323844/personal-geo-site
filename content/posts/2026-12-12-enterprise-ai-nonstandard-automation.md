@@ -1,20 +1,15 @@
 ---
-id: cs-20261212-fde-nonstandard-automation
 title: 企业 AI 落地，其实就是数字世界里的非标自动化
 slug: enterprise-ai-nonstandard-automation
 date: 2026-12-12
 updated: 2026-12-12
-author: 王国栋（悲情大菠萝）
-category: 企业AI落地
-tags:
-  - 成为自己的FDE
-  - 企业AI落地
-  - 非标自动化
-  - 数字化实践
+author: 悲情大菠萝
+category: 成为自己的FDE
+tags: [成为自己的FDE, 企业AI落地, 非标自动化, 数字化实践]
 summary: 工厂里用导向槽把倒置瓶子翻正、用振动盘让螺丝统一朝向，本质上是物理世界的非标自动化；企业 AI 落地则是数字世界里的非标自动化——先看现场、拆动作、选最简单可靠的工具，不为了用 AI 而用 AI。
-source: 原创观点（关联 Personal AIOS 选题 mem_u6oyb7kdumshfadw4i5s46sxq4）
-topic_ref: mem_u6oyb7kdumshfadw4i5s46sxq4
-status: preview_pending_approval
+source: 原创
+cover: assets/photos/desk.webp
+status: published
 ---
 
 # 企业 AI 落地，其实就是数字世界里的非标自动化
@@ -75,4 +70,4 @@ status: preview_pending_approval
 
 ---
 
-*本文为王国栋（悲情大菠萝）《成为自己的 FDE》系列原创文章，首发于个人资产中心预览环境，欢迎交流你所在行业里最让你头疼的重复流程。*
+*本文为悲情大菠萝《成为自己的 FDE》系列原创文章，首发于个人资产中心预览环境，欢迎交流你所在行业里最让你头疼的重复流程。*

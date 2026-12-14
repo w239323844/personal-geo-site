@@ -1,54 +1,26 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？｜悲情大菠萝</title>
-  <meta name="description" content="个人AIOS遇到云端数据库配额受限怎么办？11年工程项目经理的实用降级思路：数据分层、私有网盘交换与零重复建设。">
-  <link rel="stylesheet" href="../assets/style.css">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？",
-    "author": { "@type": "Person", "name": "王国栋（悲情大菠萝）" },
-    "datePublished": "2026-11-28"
-  }
-  </script>
-  <link rel="canonical" href="https://nexolife.top/articles/personal-aios-reality.html">
-</head>
-<body>
-  <header><div class="nav-wrap">
-  <a class="brand" href="../index.html">悲情大菠萝<span> / AI 实践</span></a>
-  <nav aria-label="主导航">
-    <a href="../index.html">首页</a>
-    <a href="../blog.html" class="active" aria-current="page">博客</a>
-    <a href="../projects.html">项目</a>
-    <a href="../lab.html">实验室</a>
-    <a href="../videos.html">视频作品</a>
-    <a href="../services.html">企业服务</a>
-    <a href="../personal-services.html">找我帮忙</a>
-    <a href="../about.html">关于我</a>
-  </nav>
-</div></header>
-  <main>
-    <p><a href="../future-lab.html">← 返回未来产业研究室</a></p>
-    <article class="article-body">
-      <div class="meta-line">个人 AIOS 实战 · 2026-11-28</div>
-      <h1>为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？</h1>
-      <p>很多人搭个人 AI 系统（AIOS），一开始最容易掉进一个坑：把记忆、任务队列、文件正文、日志全塞进同一个云端免费数据库里。平时跑得挺顺，但只要某天额度超限或者网络抖动，整个工作台就会瞬间停摆。</p>
-      <h3>真实踩坑：云端数据库限流后的 48 小时</h3>
-      <p>我自己的多 Agent 工作台就遇到过这种情况：中央数据库因为流量配额超限被临时限制，原本的自动派单、状态同步全线报 402。如果是以前的做法，很多人要么立刻掏钱升级套餐，要么停下手头所有事干等恢复，甚至有人会冲动地另起炉灶重造一套系统。</p>
-      <h3>工程思维的解法：数据分层，而不是另造轮子</h3>
-      <p>干了十一年声光电工程，我习惯一个原则：<strong>主供电断了，备用发电机只保核心照明和关键回路，绝不在现场重新拉一套全屋电网。</strong></p>
-      <p>放到个人 AIOS 里也是一样：</p>
-      <p>1. <strong>数据库只留索引与状态</strong>：结构化任务流和索引归数据库管，大体积文件、原始资料和交付物直接落到私有网盘，源码归 Git 仓库。</p>
-      <p>2. <strong>故障时只保“派单—接单—交付—防重复”四件事</strong>：用网盘的文件夹（待接单、执行中、待审核、已完成）配合原子移动和唯一幂等键（idempotency_key），就能在零新增付费的情况下让多个 AI 节点继续干活。</p>
-      <p>3. <strong>恢复后按原键补录</strong>：等主库恢复，直接按唯一键核对补录，既不丢记录，也不会重复执行。</p>
-      <h3>给普通人的建议</h3>
-      <p>不要一上来追求全自动、全云端。先把你的“核心资料”和“临时状态”拆开，保证哪怕断网或某个平台停服，你的原始文件和交接证据依然掌握在自己手里。</p>
-    </article>
-  </main>
-  <footer><p>王国栋（悲情大菠萝） · 原创实战专栏</p></footer>
-</body>
-</html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？ · NexoLife.</title><meta name="description" content="一次云端限流让我意识到，原始文件和交接记录必须握在自己手里。断了网，手头的事怎么接着做？"><meta name="author" content="悲情大菠萝">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#f4f3ef">
+<link rel="canonical" href="https://w239323844.github.io/personal-geo-site/articles/personal-aios-reality.html"><link rel="alternate" type="application/rss+xml" title="NexoLife. RSS" href="../rss.xml">
+<meta property="og:type" content="article"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="NexoLife.">
+<meta property="og:title" content="为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？ · NexoLife."><meta property="og:url" content="https://w239323844.github.io/personal-geo-site/articles/personal-aios-reality.html"><meta property="og:description" content="一次云端限流让我意识到，原始文件和交接记录必须握在自己手里。断了网，手头的事怎么接着做？">
+<meta property="og:image" content="https://w239323844.github.io/personal-geo-site/assets/photos/lamp.webp"><meta property="og:image:alt" content="为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？"><meta name="twitter:card" content="summary_large_image"><meta property="article:published_time" content="2026-11-28">
+<link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="../assets/style.css?v=21"><script defer src="../assets/blog.js?v=21"></script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebPage","name":"为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？","url":"https://w239323844.github.io/personal-geo-site/articles/personal-aios-reality.html","description":"一次云端限流让我意识到，原始文件和交接记录必须握在自己手里。断了网，手头的事怎么接着做？","inLanguage":"zh-CN","author":{"@type":"Person","name":"悲情大菠萝"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://w239323844.github.io/personal-geo-site/"},{"@type":"ListItem","position":2,"name":"博客","item":"https://w239323844.github.io/personal-geo-site/blog.html"},{"@type":"ListItem","position":3,"name":"为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？","item":"https://w239323844.github.io/personal-geo-site/articles/personal-aios-reality.html"}]},{"@context":"https://schema.org","url":"https://w239323844.github.io/personal-geo-site/articles/personal-aios-reality.html","@type":"BlogPosting","headline":"为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？","datePublished":"2026-11-28","dateModified":"2026-11-28","author":{"@type":"Person","name":"悲情大菠萝","url":"https://w239323844.github.io/personal-geo-site/about.html"},"articleSection":"AI实践与独立开发","image":"https://w239323844.github.io/personal-geo-site/assets/photos/lamp.webp","description":"一次云端限流让我意识到，原始文件和交接记录必须握在自己手里。断了网，手头的事怎么接着做？","mainEntityOfPage":"https://w239323844.github.io/personal-geo-site/articles/personal-aios-reality.html","publisher":{"@type":"Organization","name":"NexoLife."}}]</script></head>
+<body class="reading"><a href="#main" class="skip">跳到正文</a><header><div class="wrap bar"><a class="logo" href="../index.html" lang="en">NexoLife.</a>
+<nav id="nav" aria-label="主导航"><a href="../index.html">首页</a><a aria-current="page" href="../blog.html">博客</a><a href="../projects.html">项目</a><a href="../lab.html">实验室</a><a href="../videos.html">视频作品</a><a href="../services.html">企业服务</a><a href="../personal-services.html">找我帮忙</a><a href="../about.html">关于我</a></nav><div class="tools"><a href="../blog.html#query" aria-label="搜索文章"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16 16 5 5"/></svg></a><a class="feed" aria-label="订阅 RSS" href="../rss.xml"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="1.5" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg></a><button id="menu" aria-label="切换导航" aria-expanded="false" aria-controls="nav"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h20M2 16h20"/></svg></button></div></div></header>
+<main id="main"><div class="progress" aria-hidden="true"></div><article class="reader"><div class="eyebrow"><a href="../blog.html">博客</a>　 /　 AI实践与独立开发</div>
+<h1>为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？</h1><div class="meta">悲情大菠萝　·　<time datetime="2026-11-28">2026.11.28</time>　·　2 分钟阅读</div>
+<details class="toc"><summary>文章目录 · 3 节</summary><a href="#s1">真实踩坑：云端数据库限流后的 48 小时</a><a href="#s2">工程思维的解法：数据分层，而不是另造轮子</a><a href="#s3">给普通人的建议</a></details><div class="prose"><p>很多人搭个人 AI 系统（AIOS），一开始最容易掉进一个坑：把记忆、任务队列、文件正文、日志全塞进同一个云端免费数据库里。平时跑得挺顺，但只要某天额度超限或者网络抖动，整个工作台就会瞬间停摆。</p>
+<h2 id="s1">真实踩坑：云端数据库限流后的 48 小时</h2>
+<p>我的工作台就遇到过这种情况。云端服务受限，手头的工作突然接不上了。如果是以前的做法，很多人要么立刻掏钱升级套餐，要么停下手头所有事干等恢复，甚至有人会冲动地另起炉灶重造一套系统。</p>
+<h2 id="s2">工程思维的解法：数据分层，而不是另造轮子</h2>
+<p>干了十一年声光电工程，我习惯一个原则：<strong>主供电断了，备用发电机只保核心照明和关键回路，绝不在现场重新拉一套全屋电网。</strong></p>
+<p>放到个人 AIOS 里也是一样：</p>
+<ol><li><strong>把资料和进度分开</strong>。长文、原图和交付物单独留底，工作台只需要告诉我东西放在哪、事情办到哪。</li></ol>
+<ol><li><strong>故障时先保住交接</strong>。用网盘和本地脚本记下哪些事在做、哪些已经交付。只要不漏事、不重复做，就能先把眼前的活干完。</li></ol>
+<ol><li><strong>恢复后逐条核对</strong>。把离线期间的记录补回去，已经完成的事就不用再做一遍。</li></ol>
+<h2 id="s3">给普通人的建议</h2>
+<p>不要一上来追求全自动、全云端。先把你的“核心资料”和“临时状态”拆开，保证哪怕断网或某个平台停服，你的原始文件和交接证据依然掌握在自己手里。</p></div><div class="tags"><a class="tag" href="../blog.html?tag=Personal AIOS"># Personal AIOS</a><a class="tag" href="../blog.html?tag=工作流"># 工作流</a></div><div class="actions"><a class="line" href="../rss.xml">RSS 订阅</a><button id="copy" class="line">复制文章链接</button><span id="copy-state" role="status"></span></div><div class="neighbours"><a href="geo-and-ai-custom-industry.html"><span>下一篇</span>GEO 求职与 AI 私人定制产业：中小企业真正愿意买单的不是大模型，是确定性</a></div><h2>延伸阅读</h2><a class="related" href="cognitive-boundary-ai.html">11 年工程老兵用 AI：越懂“认知边界”，越不敢把全部交给自动化</a><a class="related" href="ai-productivity-illusion.html">为什么越沉迷AI，越感觉自己无所不能，却又一事无成？</a></article></main>
+<footer><div class="wrap"><div><a class="logo" href="../index.html" lang="en">NexoLife.</a><p>© 2026 悲情大菠萝</p></div><div class="footlinks"><a href="../about.html#contact">联系我</a><a href="../about.html#credits">图像来源</a><a href="../rss.xml">RSS 订阅</a><a href="#main">回到顶部</a></div></div></footer></body></html>

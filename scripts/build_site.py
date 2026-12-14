@@ -14,27 +14,19 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_URL = 'https://nexolife.top'
-AUTHOR = '王国栋（悲情大菠萝）'
-SITE_TITLE = f'{AUTHOR}的 AI 公开资产中心'
-NAV = dict(zip(
-    ('index', 'blog', 'projects', 'lab', 'videos', 'services', 'personal-services', 'about'),
-    ('首页', '博客', '项目', '实验室', '视频作品', '企业服务', '找我帮忙', '关于我'),
-))
+AUTHOR = '悲情大菠萝'
+def load(name):
+    return json.loads((ROOT/'content'/f'{name}.json').read_text())
+CFG=load('site')
+NAV=CFG['nav']
+DEFAULT_URL=CFG['base']
 LEGACY_PAGES = {
     'lighting-av': 'services', 'portfolio': 'projects', 'ai-solutions': 'projects',
     'cooperation': 'about', 'future-lab': 'lab',
 }
-LEGACY_POSTS = {
-    'personal-aios-reality': ('个人AIOS', ['Personal AIOS', '工作流']),
-    'cognitive-boundary-ai': ('AI实践', ['AI认知边界', '人工复核']),
-    'geo-and-ai-custom-industry': ('企业AI落地', ['GEO', '数字化实践']),
-    'bar-av-lighting-delivery': ('声光电工程', ['商业空间', '项目交付']),
-}
-
-
 def write(path, content):
     if not path.exists() or path.read_text(encoding='utf-8') != content:
+        path.parent.mkdir(parents=True,exist_ok=True)
         path.write_text(content, encoding='utf-8')
 
 
@@ -95,7 +87,7 @@ def inline(value):
             parts.append(f'<em>{escape(part[1:-1])}</em>')
         else:
             label, url = part[1:-1].split('](', 1)
-            if urlsplit(url).scheme.lower() in ('', 'http', 'https', 'mailto', 'tel') and '\\' not in url:
+            if urlsplit(url).scheme.lower() in ('', 'https', 'http') and '\\' not in url and not url.startswith('//'):
                 parts.append(f'<a href="{escape(url)}">{escape(label)}</a>')
             else:
                 parts.append(escape(part))
@@ -105,7 +97,7 @@ def inline(value):
 BLOCK = re.compile(r'^(#{1,6})\s+(.+)$|^(-{3,})$|^(\d+\.|[-+*])\s+(.+)$|^>\s?(.*)$|^```|^!\[([^\]]*)\]\(([^\s)]+)\)\s*$')
 
 
-def markdown(body, title):
+def markdown_block(body, title):
     """Render headings, paragraphs, lists, quotes, rules and fenced code."""
     lines = body.strip().splitlines()
     if lines and lines[0] == '# ' + title:
@@ -149,9 +141,10 @@ def markdown(body, title):
         elif match[6] is not None:
             pending.append(match[6])
         elif match[8]:
-            alt_text = escape(match[7])
+            alt_text = escape(match[7] or "文章配图")
             img_url = match[8]
-            if urlsplit(img_url).scheme.lower() in ('', 'http', 'https') and '\\' not in img_url:
+            if re.fullmatch(r'(?:\.\./)?assets/[a-zA-Z0-9_./-]+', img_url) and '..' not in img_url.removeprefix('../') and '\\' not in img_url:
+                if not img_url.startswith('../'):img_url='../'+img_url
                 cap = f'<figcaption>{alt_text}</figcaption>' if alt_text else ''
                 result.append(f'<figure class="article-figure"><img src="{escape(img_url)}" alt="{alt_text}" loading="lazy">{cap}</figure>')
             else:
@@ -161,221 +154,327 @@ def markdown(body, title):
     return '\n'.join(result)
 
 
-class ArticleParser(HTMLParser):
-    def __init__(self, html):
-        super().__init__()
-        self.summary = ''
-        self.data = []
-        self.body = []
-        self.in_main = self.in_json = False
-        self.feed(html)
 
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == 'main':
-            self.in_main = True
-        elif tag == 'meta' and attrs.get('name') == 'description':
-            self.summary = attrs.get('content', '')
-        elif tag == 'script' and attrs.get('type') == 'application/ld+json':
-            self.in_json = True
+def markdown(body,title):
+    blocks,buffer=[],[]
+    lines=body.splitlines()
+    code=False
+    def flush():
+        blocks.append(markdown_block('\n'.join(buffer),title))
+        buffer.clear()
+    def cells(line):return line.strip().strip('|').split('|')
+    i=0
+    while i<len(lines):
+        row=lines[i]
+        if row.startswith(chr(96)*3):code=not code
+        if not code and '|' in row and i+1<len(lines) and '|' in lines[i+1] and all(re.fullmatch(':?-{3,}:?',x.strip()) for x in cells(lines[i+1])):
+            flush()
+            th=''.join('<th scope="col">'+inline(c.strip())+'</th>' for c in cells(row))
+            i+=2
+            rows=''
+            while i<len(lines) and '|' in lines[i]:
+                rows+='<tr>'+''.join('<td>'+inline(c.strip())+'</td>' for c in cells(lines[i]))+'</tr>'
+                i+=1
+            blocks.append(f'<div class="table" role="region" aria-label="数据表" tabindex="0"><table><thead><tr>{th}</tr></thead><tbody>{rows}</tbody></table></div>')
+        else:buffer.append(row);i+=1
+    flush()
+    return '\n'.join(blocks)
 
-    def handle_endtag(self, tag):
-        if tag == 'main':
-            self.in_main = False
-        elif tag == 'script':
-            self.in_json = False
+def e(t):return escape(str(t),quote=True)
+def url(v):
+    if not re.fullmatch(r'https://[A-Za-z0-9.-]+(?:/[^\\\s]*)?',v):raise ValueError('invalid public link')
+    return e(v)
+def photo(n,alt,lazy=True):
+    if not re.fullmatch('[a-z0-9-]+',n):raise ValueError('photo slug')
+    return f'<img src="assets/photos/{n}.webp" alt="{e(alt)}" loading="{"lazy" if lazy else "eager"}">'
+def opts(values,first=''):
+    return (f'<option value="">{e(first)}</option>' if first else '')+''.join(f'<option>{e(v)}</option>' for v in dict.fromkeys(values))
+def link(href,t,css='line'):
+    return f'<a class="{css}" href="{e(href)}">{e(t)}</a>'
+def heading(k,t,sub='',extra=''):
+    return f'<div class="heading"><div><div class="eyebrow">{e(k)}</div><h1>{e(t)}</h1>{f"<p>{e(sub)}</p>" if sub else ""}</div>{extra}</div>'
+def section(t,en,more=''):
+    return f'<div class="cap"><h2>{e(t)} <small lang="en">{e(en)}</small></h2>{more}</div>'
+def status(s):return f'<span class="status">{e(s)}</span>'
+def cta(s,t='提交需求'):
+    return link('inquiry.html?service='+s,t,'btn')
+def plain(text):return unescape(re.sub('<[^>]+>','',text))
+def svg(k):
+    paths={'rss':'<circle cx="5" cy="19" r="1.5" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/>',
+           'search':'<circle cx="10.8" cy="10.8" r="7.2"/><path d="m16 16 5 5"/>',
+           'menu':'<path d="M2 8h20M2 16h20"/>',
+           'bookmark':'<path d="M6 3h12v18l-6-4-6 4z"/>'}
+    return '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg>'
 
-    def handle_data(self, data):
-        if self.in_json:
-            self.data.append(data)
-        elif self.in_main and data.strip():
-            self.body.append(data.strip())
+def page(path,active,title,desc,body,cover='assets/photos/share.jpg',schema=None,klass='',canonical=None):
+    prefix='../'*path.count('/')
+    path_url=base+('/' if path=='index.html' else '/'+path)
+    canon=base+'/'+canonical if canonical else path_url
+    name=CFG['brand']
+    brand=f'<a class="logo" href="{prefix}index.html" lang="en">{e(name)}</a>'
+    header=''
+    for slug,label in NAV.items():
+        current=' aria-current="page"' if slug==active else ''
+        header+=f'<a{current} href="{prefix}{slug}.html">{e(label)}</a>'
+    ld=[{'@context':'https://schema.org','@type':'WebSite' if path=='index.html' else 'WebPage','name':title,'url':canon,'description':desc,'inLanguage':'zh-CN','author':{'@type':'Person','name':AUTHOR}}]
+    if path!='index.html':
+        crumb=[('首页',base+'/')]
+        if path!=active+'.html' and not canonical:crumb.append((NAV[active],base+'/'+active+'.html'))
+        crumb.append((title,canon))
+        ld.append({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':n,'name':label,'item':target}for n,(label,target) in enumerate(crumb,1)]})
+    if schema:
+        for item in schema if isinstance(schema,list) else [schema]:
+            ld.append(dict({'@context':'https://schema.org','url':canon},**item))
+    data=json.dumps(ld,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    full=e(title+' · '+name)
+    kind='article' if active=='blog' and prefix else 'website'
+    extra=f'<meta property="article:published_time" content="{e(schema["datePublished"])}">' if kind=='article' else ''
+    pages[path]=f"""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{full}</title><meta name="description" content="{e(desc)}"><meta name="author" content="{AUTHOR}">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#f4f3ef">
+<link rel="canonical" href="{e(canon)}"><link rel="alternate" type="application/rss+xml" title="{e(name)} RSS" href="{prefix}rss.xml">
+<meta property="og:type" content="{kind}"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="{e(name)}">
+<meta property="og:title" content="{full}"><meta property="og:url" content="{e(canon)}"><meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="{e(base+'/'+cover)}"><meta property="og:image:alt" content="{e(title)}"><meta name="twitter:card" content="summary_large_image">{extra}
+<link rel="icon" href="{prefix}assets/mark.svg"><link rel="stylesheet" href="{prefix}assets/style.css?v=21"><script defer src="{prefix}assets/blog.js?v=21"></script>
+<script type="application/ld+json">{data}</script></head>
+<body class="{klass}"><a href="#main" class="skip">跳到正文</a><header><div class="wrap bar">{brand}
+<nav id="nav" aria-label="主导航">{header}</nav><div class="tools"><a href="{prefix}blog.html#query" aria-label="搜索文章">{svg('search')}</a><a class="feed" aria-label="订阅 RSS" href="{prefix}rss.xml">{svg('rss')}</a><button id="menu" aria-label="切换导航" aria-expanded="false" aria-controls="nav">{svg('menu')}</button></div></div></header>
+<main id="main">{body}</main>
+<footer><div class="wrap"><div>{brand}<p>© {year} 悲情大菠萝</p></div><div class="footlinks"><a href="{prefix}about.html#contact">联系我</a><a href="{prefix}about.html#credits">图像来源</a><a href="{prefix}rss.xml">RSS 订阅</a><a href="#main">回到顶部</a></div></div></footer></body></html>
+"""
+def article_list(items,home=False):
+    result=''
+    for p in items:
+        dt=p['date'].replace('-','.')
+        brief=p['summary']
+        if len(brief)>84:brief=brief[:82].rstrip('，。')+'…'
+        result+=f"""<article data-post="{p['slug']}" class="entry"><time datetime="{p['date']}">{dt}</time>
+<div><h{3 if home else 2}><a href="{p['path']}">{e(p['title'])}</a></h{3 if home else 2}><p>{e(brief)}</p><div class="meta">{e(p['category'])} <span>·</span> {p['minutes']} 分钟阅读</div></div></article>"""
+    return '<div class="entries">'+result+'</div>'
 
-
-def header(active, prefix=''):
-    links = []
-    for name, label in NAV.items():
-        current = ' class="active" aria-current="page"' if name == active else ''
-        links.append(f'<a href="{prefix}{name}.html"{current}>{label}</a>')
-    return (
-        '<header><div class="nav-wrap">\n'
-        f'  <a class="brand" href="{prefix}index.html">悲情大菠萝<span> / AI 实践</span></a>\n'
-        '  <nav aria-label="主导航">\n    ' + '\n    '.join(links) + '\n  </nav>\n</div></header>'
-    )
-
-
-def update_shell(html, active, canonical, prefix=''):
-    html = re.sub(r'<header>.*?</header>', lambda _: header(active, prefix), html, count=1, flags=re.S)
-    html = re.sub(r'^[ \t]*<link rel="canonical"[^>]*>\n?', '', html, flags=re.M)
-    return html.replace('</head>', f'  <link rel="canonical" href="{escape(canonical)}">\n</head>', 1)
-
-
-def post_page(post, body):
-    title, summary, url, author = (escape(post[key]) for key in ('title', 'summary', 'url', 'author'))
-    data = {
-        '@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': post['title'],
-        'description': post['summary'], 'inLanguage': 'zh-CN', 'url': post['url'],
-        'mainEntityOfPage': post['url'], 'datePublished': post['date'],
-        'dateModified': post['updated'], 'author': {'@type': 'Person', 'name': post['author']},
-        'articleSection': post['category'], 'keywords': post['tags'],
-    }
-    cover_meta = ''
-    if post.get('cover_url'):
-        data['image'] = post['cover_url']
-        cover_meta = f'\n  <meta property="og:image" content="{escape(post["cover_url"])}">'
-    structured = dump(data).replace('<', '\\u003c')
-    published, updated = post['date'], post['updated']
-    tags = '、'.join(map(escape, post['tags']))
-    return f'''<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{title}｜悲情大菠萝</title>
-  <meta name="description" content="{summary}">
-  <link rel="stylesheet" href="../assets/style.css">
-  <meta property="og:type" content="article">
-  <meta property="og:title" content="{title}">
-  <meta property="og:description" content="{summary}">
-  <meta property="og:url" content="{url}">{cover_meta}
-  <meta property="article:published_time" content="{published}">
-  <meta property="article:modified_time" content="{updated}">
-  <script type="application/ld+json">{structured}</script>
-</head>
-<body>
-<header></header>
-<main class="reading">
-  <p><a href="../blog.html">返回博客</a></p>
-  <article>
-    <div class="hero">
-      <h1>{title}</h1>
-      <p class="lead">{summary}</p>
-      <p class="byline">{author} · 发布于 <time datetime="{published}">{published}</time> · 更新于 <time datetime="{updated}">{updated}</time></p>
-      <p class="byline">来源：{escape(post['source'])} · 分类：{escape(post['category'])} · 标签：{tags}</p>
-    </div>
-    <div class="article-body">
-{body}
-    </div>
-  </article>
-</main>
-<footer>{escape(AUTHOR)}</footer>
-</body>
-</html>
-'''
-
-
-def cards(posts):
-    return '\n'.join(
-        f'<article class="card" data-post="{escape(p["slug"])}">'
-        f'<p class="meta-line"><time datetime="{p["date"]}">{p["date"]}</time> · {escape(p["category"])}</p>'
-        f'<h3><a href="{escape(p["path"])}">{escape(p["title"])}</a></h3>'
-        f'<p>{escape(p["summary"])}</p><p class="tags">{escape(" · ".join(p["tags"]))}</p></article>'
-        for p in posts
-    )
-
-
-def replace_block(html, key, content):
-    start, end = f'<!-- {key}:start -->', f'<!-- {key}:end -->'
-    if html.count(start) != 1 or html.count(end) != 1:
-        raise ValueError(f'Missing or duplicate template markers: {key}')
-    before, rest = html.split(start, 1)
-    _, after = rest.split(end, 1)
-    return f'{before}{start}\n{content}\n{end}{after}'
+def homepage():
+    lines=e(CFG['title']).replace('，','，<br class="mobile">',1)
+    stuff=''.join(f'<a href="projects/{x["id"]}.html"><strong>{e(x["title"])}</strong><span>{e(x["background"])}</span>{status(x["status"])}</a>' for x in projects[:4])
+    subtitle=e(CFG["subtitle"]).replace("，以及",'，<br>以及')
+    page("index.html","index",CFG['title'],CFG['description'],f"""
+<section class="hero"><picture><source media="(max-width:650px)" srcset="assets/photos/shore-mobile.webp">
+<img src="assets/photos/shore.webp" fetchpriority="high" alt="薄雾下的潮滩，远处有一个独自行走的人"></picture>
+<div class="wrap"><div class="hero-copy"><div class="byline"><i></i>悲情大菠萝 <span>PERSONAL JOURNAL</span></div>
+<h1>{lines}</h1><p>{subtitle}</p>
+<div class="actions">{link('blog.html','阅读文章','btn')}{link('projects.html','查看作品','btn ghost')}</div></div></div>
+<a class="credit" href="about.html#credits">Photograph by Graddes</a></section>
+<div class="wrap narrow"><section class="block">{section('最近的思考','Latest writing',link('blog.html','全部文章'))}{article_list(posts[:4],True)}</section>
+<section class="block">{section('正在做的事情','In progress',link('projects.html','全部项目'))}<div class="ongoing">{photo('desk','黄昏窗边的一张书桌')}<div>{stuff}</div></div></section>
+<section class="block">{section('我能提供什么','Services')}<div class="two"><article><h3>企业服务</h3><p>如果同一张报价单要录入三遍，我愿意先陪你走一遍流程，再决定哪里值得改。</p>{link('services.html','了解企业服务')}</article>
+<article><h3>多管局</h3><p>电脑出了问题，长辈需要陪诊，出门几天想找人喂猫。这些日常小事可以找小王。</p>{link('personal-services.html','找我帮忙')}</article></div></section>
+<section class="block about-strip"><div><h2>关于这个空间</h2><p>{e(CFG['intro'])}</p>{link("about.html","认识我")}&emsp;{link("about.html#contact","联系我")}</div>{photo('fog','雾中安静的远山')}</section></div>""",klass="home")
 
 
-def build(base, export):
-    posts, pages, sources = [], {}, []
-    for slug, (category, tags) in LEGACY_POSTS.items():
-        path = f'articles/{slug}.html'
-        html = (ROOT / path).read_text(encoding='utf-8')
-        article = ArticleParser(html)
-        meta = json.loads(''.join(article.data))
-        posts.append(dict(slug=slug, path=path, url=f'{base}/{path}', title=meta['headline'],
-                          date=meta['datePublished'], author=meta['author']['name'], summary=article.summary,
-                          category=category, tags=tags, text=' '.join(article.body)))
-        pages[path] = update_shell(html, 'blog', f'{base}/{path}', '../')
-    slugs = set(LEGACY_POSTS)
-    for source in sorted((ROOT / 'content/posts').glob('*.md')):
-        meta, body = read_post(source)
-        slug = meta['slug']
-        if slug in slugs:
-            raise ValueError(f'Duplicate or reserved slug: {slug}')
-        slugs.add(slug)
-        path = f'articles/{slug}.html'
-        public_fields = ('slug', 'title', 'date', 'updated', 'author', 'category', 'tags', 'summary', 'source')
-        post = {key: meta[key] for key in public_fields}
-        if meta.get('cover'):
-            cover_rel = meta['cover'].lstrip('/')
-            post['cover_url'] = f'{base}/{cover_rel}' if not cover_rel.startswith(('http://', 'https://')) else cover_rel
-        post['source'] = re.sub(r'（关联 Personal AIOS 选题 mem_[a-z0-9]+）', '', post['source'])
-        html_body = markdown(body, post['title'])
-        post.update(path=path, url=f'{base}/{path}', text=' '.join(unescape(re.sub(r'<[^>]+>', ' ', html_body)).split()))
-        pages[path] = update_shell(post_page(post, html_body), 'blog', post['url'], '../')
-        posts.append(post)
-        sources.append((source, {'file': f'posts/{source.name}', 'article_path': path, 'metadata': meta}))
-    posts.sort(key=lambda p: p['slug'])
-    posts.sort(key=lambda p: p['date'], reverse=True)
+def blog():
+    cats=[p['category'] for p in posts]+[c for c in ['生活与思考','成为自己的FDE','企业AI落地','历史工程实践','AI实践与独立开发','AI时代的自我审视'] if any(c in p['tags'] for p in posts)]
+    tags=[tag for p in posts for tag in p['tags']]
+    body=f"""<div class="wrap narrow">{heading('Journal','博客','写下亲手做过的事，也留一些位置给尚未想明白的问题。',link("rss.xml","RSS 订阅"))}
+<form id="filters" class="filter"><label class="search">{svg('search')}<input type="search" id="query" aria-label="搜索标题或正文" placeholder="搜索标题或正文"></label><select id="category" aria-label="按栏目筛选">{opts(cats,"全部栏目")}</select><select id="tag" aria-label="按标签筛选">{opts(tags,"全部标签")}</select><select id="sort" aria-label="按时间排序">{opts(['最新在前','最早在前'])}</select><button type="reset">重置</button></form>
+<p class="hint" id="count" role="status">共 {len(posts)} 篇文章</p>{article_list(posts)}</div>"""
+    page('blog.html','blog','博客 · 文章与随笔','搜索悲情大菠萝的个人随笔、AI 自我审视、工程实践与企业 AI 落地记录。',body)
+    for n,p in enumerate(posts):
+        title=p['title']
+        headings=[]
+        def anchor(m):
+            k=len(headings)+1
+            headings.append(f'<a href="#s{k}">{m[2]}</a>')
+            return f'<h{m[1]} id="s{k}">{m[2]}</h{m[1]}>'
+        text=re.sub(r'<h([23])>(.*?)</h\1>',anchor,bodies[p['slug']])
+        toc='<details class="toc"><summary>文章目录 · '+str(len(headings))+' 节</summary>'+''.join(headings)+'</details>' if headings else ''
+        neighbours=''
+        for j,label in ((n+1,'上一篇'),(n-1,'下一篇')):
+            if 0<=j<len(posts):
+                nxt=posts[j]
+                neighbours+=f'<a href="{nxt["slug"]}.html"><span>{label}</span>{e(nxt["title"])}</a>'
+        others=[x for x in posts if x!=p]
+        def score(x):return 3*(x["category"]==p["category"])+len(set(x["tags"])&set(p["tags"]))+len(set(x["title"])&set(p["title"]))/10
+        related=''.join(link(x['slug']+'.html',x['title'],'related') for x in sorted(others,key=score,reverse=True)[:2])
+        social=''.join(link(x['url'],'抖音'+x['kind']+' · '+x['title'],'related') for x in media if x['post']==p['slug'])
+        tags=''.join(link('../blog.html?tag='+tag,'# '+tag,'tag') for tag in p['tags'])
+        body=f"""<div class="progress" aria-hidden="true"></div><article class="reader"><div class="eyebrow"><a href="../blog.html">博客</a>　 /　 {e(p['category'])}</div>
+<h1>{e(title)}</h1><div class="meta">{AUTHOR}　·　<time datetime="{p['date']}">{p['date'].replace('-','.')}</time>　·　{p['minutes']} 分钟阅读</div>
+{toc}<div class="prose">{text}</div><div class="tags">{tags}</div><div class="actions">{link('../rss.xml','RSS 订阅')}<button id="copy" class="line">复制文章链接</button><span id="copy-state" role="status"></span></div><div class="neighbours">{neighbours}</div><h2>延伸阅读</h2>{related}{social}</article>"""
+        schema={'@type':'BlogPosting','headline':title,'datePublished':p['date'],'dateModified':p['updated'],'author':{'@type':'Person','name':AUTHOR,'url':base+'/about.html'},'articleSection':p['category'],'image':base+'/'+p['cover'],'description':p['summary'],'mainEntityOfPage':p['url'],'publisher':{'@type':'Organization','name':CFG['brand']}}
+        page(p['path'],'blog',p.get('seo_title') or title,p.get('seo_description') or p['summary'],body,p['cover'],schema,'reading')
 
-    for name, active in {**{name: name for name in NAV}, **LEGACY_PAGES}.items():
-        path = f'{name}.html'
-        canonical = f'{base}/' if name == 'index' else f'{base}/{path}'
-        html = update_shell((ROOT / path).read_text(encoding='utf-8'), active, canonical)
-        if name == 'index':
-            html = replace_block(html, 'latest-posts', cards(posts[:3]))
-        elif name == 'blog':
-            html = replace_block(html, 'all-posts', cards(posts))
-        pages[path] = html
+def reference(slug,prefix=''):
+    if slug not in index:return ''
+    return link(prefix+index[slug]['path'],index[slug]['title'],'related')
+def work():
+    tiles=''
+    for p in projects:
+        sid=p['id']
+        tiles+=f"""<article class="tile"><a href="projects/{sid}.html">{photo(p['cover'],p['title']+' · 主题配图')}<div>{status(p['status'])}<h2>{e(p['title'])}</h2><p>{e(p['background'])}</p></div></a></article>"""
+        detail=''.join('<h2>'+s+'</h2><p>'+e(p[k])+'</p>'for k,s in [('background','项目背景'),('problem','遇到的问题'),('method','解决方式'),('result','实际成果'),('next','接下来')])
+        body=f"""<article class="reader"><div class="eyebrow">{link('../projects.html','项目')}&emsp;{status(p['status'])}</div><h1>{e(p['title'])}</h1><div class="prose">{detail}</div><h2>公开记录</h2>{reference(p['post'],'../') or '<p>暂未发布相关文章。</p>'}</article>"""
+        page(f'projects/{sid}.html','projects',p['title'],p['problem']+p['result'],body,'assets/photos/'+p['cover']+'.webp')
+    page('projects.html','projects','项目与实践','从 Personal AIOS 到 SeekAtlas，再到身边的自动化实践。',f'<div class="wrap narrow">{heading("Selected work","项目","从工作台到工程现场。这里写下问题从哪里来，做到了哪一步。")}<div class="tiles">{tiles}</div></div>')
+    experiments=''
+    for p in labs:
+        trial=link(p['url'],'开始体验','btn') if p['url'] and p['status']=='已使用' and url(p['url']) else ''
+        experiments+=f'<article class="labrow" id="{p["id"]}"><div>{status(p["status"])}　v{e(p["version"])}</div><div><h2>{e(p["title"])}</h2><p>{e(p["detail"])}</p>{reference(p["post"])}{trial}</div></article>'
+    page('lab.html','lab','实验室','可复查的个人实验记录，涉及写作排版、资料备份和报价核算。',f'<div class="wrap narrow">{heading("Field notes","实验室","记录一次试验、一个意外，或一个仍值得追问的结果。")}{experiments}</div>')
+    playlist=''
+    for m in media:
+        visual=photo('douyin-essay' if m['id']=='illusion' else m['cover'],m['title']+(' · 发布封面' if m['id']=='illusion' else ' · 主题配图'))
+        playlist+=f"""<article class="film" data-kind="{e(m['kind'])}"><div>{visual}</div><div><div class="meta">{e(m['kind'])}　 /　 抖音　 {e(m['time'])}</div><h2><a href="{url(m['url'])}">{e(m['title'])}</a></h2><div class="actions">{link(m['url'],"在抖音查看")}{link(index[m["post"]]["path"],"关联文章") if m['post'] in index else ""}</div></div></article>"""
+    page('videos.html','videos','视频与图文','悲情大菠萝在抖音发布的视频、长文章和博客延伸阅读。',f"""<div class="wrap narrow">{heading('On screen','视频与图文','抖音原作与延伸阅读。视频使用主题配图，原封面见抖音。')}<div class="switch">{''.join(f'<button aria-pressed="{str(i==0).lower()}">{x}</button>' for i,x in enumerate(['全部','视频','图文']))}</div>{playlist}<p id="empty" role="status" hidden>暂无这一类作品。</p></div>""")
 
-    sitemap = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
-    dates = {p['path']: p.get('updated', p['date']) for p in posts}
-    for path in sorted(pages):
-        record = ET.SubElement(sitemap, 'url')
-        ET.SubElement(record, 'loc').text = f'{base}/' if path == 'index.html' else f'{base}/{path}'
-        if path in dates:
-            ET.SubElement(record, 'lastmod').text = dates[path]
 
-    rss = ET.Element('rss', version='2.0')
-    channel = ET.SubElement(rss, 'channel')
-    for key, value in dict(title=SITE_TITLE, link=f'{base}/',
-                           description='AI 实践、个人 FDE 与企业 AI 落地', language='zh-CN').items():
-        ET.SubElement(channel, key).text = value
-    for post in posts:
-        item = ET.SubElement(channel, 'item')
-        for key, value in dict(title=post['title'], link=post['url'], guid=post['url'],
-                               description=post['summary'], category=post['category'],
-                               pubDate=format_datetime(datetime.fromisoformat(post['date']).replace(tzinfo=timezone.utc), usegmt=True)).items():
-            ET.SubElement(item, key).text = value
-    for path, html in pages.items():
-        write(ROOT / path, html)
-    for path, tree in [('sitemap.xml', sitemap), ('rss.xml', rss)]:
-        ET.indent(tree, space='  ')
-        write(ROOT / path, ET.tostring(tree, encoding='utf-8', xml_declaration=True).decode() + '\n')
-    write(ROOT / 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n')
-    write(ROOT / 'search-index.json', dump(posts))
-    print(f'Built {len(pages)} HTML pages and {len(posts)} indexed articles ({len(sources)} Markdown, {len(LEGACY_POSTS)} legacy).')
+def save_button(sid):
+    return f'<button class="save" type="button" data-save="{sid}" aria-pressed="false" aria-label="加入待选清单">{svg("bookmark")}</button>'
+def service_data(s):
+    return {'@type':'Service','name':s['title'],'description':s['detail'],'serviceType':s['category'],'provider':{'@type':'Person','name':AUTHOR if s['type']=='企业' else '多管局小王'},'areaServed':(['广州','清远'] if '线下' in s['mode'] else [])+(['全国线上'] if '线上' in s['mode'] else [])}
+def services():
+    groups={}
+    business=''
+    bizschema=[]
+    for s in catalog:
+        sid=s['id']
+        if s['type']=='个人':
+            groups.setdefault(s['category'],[]).append(s)
+            continue
+        action=cta(sid,'咨询这个项目') if s['status']!='暂停' else '暂不受理'
+        business+=f"""<details id="{sid}"><summary>{e(s['title'])}<small>{e(s['delivery'])}</small></summary><p>{e(s['detail'])}</p><p>{e(s['billing'])}　·　{e(s['mode'])}</p>{action}</details>"""
+        bizschema.append(service_data(s))
+    page('services.html','services','企业服务 · 业务诊断与数字化','面向中小企业的 AI 应用诊断、FDE、非标数字化、办公自动化与独立声光电技术咨询。',f"""<div class="wrap narrow">{heading('For business','企业服务','把每天最耽误时间的那一步，拿出来一起看看。',cta('enterprise','企业咨询'))}
+<div class="biz-intro">{photo('desk','日落时分的工作台',False)}<div><h2>从一张报价单开始</h2><p>销售在聊天记录里找型号，采购翻旧表核对成本，最后又有人把数字抄一遍。这样的事，每天要花你多久？</p><p>我会先和实际操作的人走一遍流程，估算改动的价值，再约定交付物和验收方法。部分 GEO 项目由合作方参与实施，会在报价前说明分工。</p></div></div>
+{section('可以一起解决的问题','Scope')}<div class="business">{business}</div><section class="block flow"><h2>从需求到验收</h2><ol>{''.join('<li>'+x+'</li>' for x in ['了解需求','判断可行性','明确交付和报价','实施','验收'])}</ol><div class="actions">{cta("enterprise","发起企业咨询")}{link('personal-services.html','个人帮忙请找多管局')}</div></section></div>""",schema=bizschema)
+    grid=''
+    for group,items in groups.items():
+        file='help/'+min((s['id'] for s in load('services') if s['category']==group and s['type']=='个人'),key=lambda x:(len(x),x))+'.html'
+        details=''
+        for s in items:
+            sid=s['id']
+            st=s['status']
+            t=e(s['title'])
+            grid+=f"""<article data-service="{sid}" data-cat="{e(group)}" data-mode="{e(s['mode'])}" data-terms="{e(s['keywords']+' '+s['detail'])}"><div><p class="meta">{e(group)}　·　{e(s['mode'])}</p><h3><a href="{file}#{sid}">{t}</a></h3><small>{e(s['billing'])}　/　{e(st)}</small></div>{save_button(sid)}</article>"""
+            act=link('../inquiry.html?service='+sid,'提交咨询' if st=='仅咨询' else '提交需求','btn') if st!='暂停' else '<strong>暂不接收新需求</strong>'
+            area={'线上':'全国线上','线下':'广州、清远线下','线上及线下':'全国线上 · 广州、清远线下'}[s['mode']]
+            details+=f"""<article id="{sid}" class="detail"><div class="meta">{e(area)}　 /　 {e(s['delivery'])}　 /　 {e(st)}</div><h2>{t}</h2><p>{e(s['detail'])}</p><p>{e(s['note'])}</p><p class="billing">{e(s['billing'])}，提前联系确认时间与费用。</p><div class="actions">{act}{save_button(sid)}</div></article>"""
+        path='enterprise-ai-nonstandard-automation' if items[0]['id'].startswith(('i','b')) else 'cognitive-boundary-ai'
+        more=reference(path,'../') if items[0]['id'][0] in 'iba' else link('../about.html#contact','其他联系方式')
+        page(file,'personal-services',group+' · 多管局',group+'。'+items[0]['note'],f"""<div class="reader service-detail"><div class="eyebrow">{link('../personal-services.html#directory','多管局 · 服务目录')}</div><h1>{e(group)}</h1>{details}<div class="actions">{link(file.split('/')[1],'浏览同类服务','all-group')}{link('../personal-services.html#notice','预约须知')}{link('../services.html','企业服务')}</div>{more}</div>""",cover='assets/photos/bike.webp',schema=[service_data(x)for x in items],klass='personal')
+    page('personal-services.html','personal-services','多管局 · 找我帮忙','多管局小王亲自接单。电脑数码、AI 教学、宠物照护和长辈陪伴。广州、清远线下，全国线上。',f"""
+<div class="wrap narrow"><section class="bureau"><div><div class="byline"><i></i> 多管局小王</div><h1>多管局</h1><h2>生活里那些不知道该找谁帮忙的事，可以来问问小王。</h2><p>我出售自己的时间，也提供自己掌握的技能。广州、清远线下，全国线上，能力范围内的事情都可以聊聊。</p><div class="actions">{link('#directory','浏览服务','btn')}{link('#notice','预约须知')}</div></div>{photo('bike','墙下停着一辆单车，阳光落在地面上',False)}</section>
+<section id="directory">{section('服务目录','Directory','<button class="line" id="saved" aria-pressed="false">待选清单 (0)</button>')}
+<form id="finder" class="filter"><label class="search">{svg('search')}<input id="need" type="search" aria-label="搜索服务" placeholder="试试「喂猫」「陪诊」「Excel」"></label><select id="group" aria-label="服务分类">{opts(groups.keys(),'全部分类')}</select><select id="mode" aria-label="服务方式">{opts(['线上','线下'],'线上与线下')}</select><button type="reset">重置</button></form>
+<div class="hint" id="count" role="status">共 {sum(map(len,groups.values()))} 项服务</div><div class="directory">{grid}</div></section>
+<section id="notice" class="block flow"><h2>预约须知</h2><p>我在空闲时间亲自接单。请提前说明事项、时间和大致区域，按小时、按天、按项目或实际工作量报价。双方确认后再安排，提交需求不代表预约成功。</p>
+<p>广州、清远可约线下，线上可面向全国。驾驶培训、陪练及收费代驾仅接受需求咨询，资质、保险与责任核实前不安排。陪诊与宠物照护不涉及诊疗和医疗决定。</p>
+<div class="actions">{cta("personal","说说其他需求")}{link('services.html','企业项目咨询')}</div></section></div>""",cover='assets/photos/bike.webp',klass='personal')
+    choices=''
+    for typ,gid,default in [('个人','personal','其他个人需求'),('企业','enterprise','综合企业咨询')]:
+        choices+=f'<optgroup label="{typ}"><option value="{gid}" data-mode="线上及线下">{default}</option>'
+        for s in catalog:
+            if s['type']==typ and s['status']!='暂停':
+                choices+=f'<option value="{s["id"]}" data-mode="{e(s["mode"])}" data-state="{e(s["status"])}">{e(s["title"])}</option>'
+        choices+='</optgroup>'
+    endpoint=CFG['endpoint']
+    form=f"""<form id="inquiry" data-endpoint="{url(endpoint) if endpoint else ''}" method="post" action="inquiry.html" hidden>
+<label>服务类别<select required name="service">{choices}</select></label><div id="scope" role="status"></div>
+<label>具体需求<textarea name="detail" rows="4" placeholder="想做什么？目前遇到了什么问题？" required minlength="8" maxlength="800"></textarea></label>
+<div class="pair"><label>服务方式<select name="mode">{opts(['线上','线下'])}</select></label><label>城市或大致区域<input name="area" required maxlength="40" placeholder="如广州天河，勿填门牌号"></label></div>
+<div class="pair"><label>期望时间<input name="when" required maxlength="60" placeholder="如周六下午或时间可商量"></label><label>预算范围（选填）<input name="budget" maxlength="40" placeholder="可协商"></label></div>
+<label>联系方式<input name="contact" autocomplete="off" required minlength="4" maxlength="90" placeholder="手机号、微信号或邮箱，留一项即可"></label>
+<label hidden>留空<input name="company_url" tabindex="-1" autocomplete="off"></label>
+<label class="choice"><input name="consent" type="checkbox" required>我同意将以上信息交给本人联系、评估和处理本次需求。资料通过境外托管服务加密保存，可通过抖音私信申请更正或删除。</label>
+<button type="submit" class="btn">确认提交</button></form><div id="receipt" role="status" tabindex="-1"></div>"""
+    page('inquiry.html','personal-services','提交需求 · 多管局与企业咨询','无需注册。说明事项、服务方式、大致区域和期望时间，确认后再安排。',f"""<div class="reader"><div class="eyebrow">Contact</div><h1>说说你的需求</h1><p>仅用于沟通与报价。请勿填写身份证、详细住址、银行卡、病历、密码或客户机密。提交后需另行确认时间和费用。</p>{form if endpoint else '<p>暂未开放在线提交，请通过下方抖音私信联系。</p>'}<p class="fallback">也可以通过{link(CFG["contact"],"抖音私信「悲情大菠萝」")}联系。请说明是找小王帮忙，还是咨询企业项目。</p></div>""")
+
+
+def about():
+    credits={}
+    for x in load('credits').values():
+        credits[x['url']]=link(x['url'],x['author'])
+    page('about.html','about','关于我 · 悲情大菠萝',CFG['intro'],f"""<article class="reader">
+<div class="eyebrow">About</div><h1>我是悲情大菠萝。</h1><p>{e(CFG['intro'])}</p>{photo("cliff","薄雾中的海崖和潮水",False)}
+<div class="prose"><h2>从现场开始</h2><p>我有十余年实体工程与商业项目经验。做声光电时，图纸上画得再漂亮，也要到现场听一听，走到最后一排，看那里的人能看见什么。</p><p>现在我带着这个习惯做独立开发，试着让 AI 解决一些具体的麻烦。我也想知道，当工具真的为我省下时间，我会把这些时间留给什么？</p>
+<h2>关于 NexoLife.</h2><p>这里存放我的文章、作品和实验记录。写作时用「悲情大菠萝」这个名字。空闲时，我也以「多管局小王」的身份提供个人时间和技能服务。</p>
+<h2 id="contact">联系我</h2><p>{link(CFG["contact"],"抖音私信 · 悲情大菠萝")}，也可以在视频号「悲情大菠萝」留言。</p><div class="actions">{link('services.html','企业服务','btn')}{link('personal-services.html','找我帮忙','btn ghost')}</div>
+<h2 id="credits">图像来源</h2><p>首页摄影来自 {link(load("credits")["shore.webp"]["url"],"Graddes")}。本刊采用 {link("https://unsplash.com/license","Unsplash License")} 授权的作品，按版面做尺寸适配。摄影作者包括</p><p>{'、'.join(credits.values())}。</p>
+<p>历史文章和抖音图文封面沿用原发布素材，插图不作为实拍记录。项目和视频配图用于表达主题。</p></div></article>""")
+    legacy={
+        'cooperation':('合作与联系','从一次具体的交流开始。','企业流程梳理、非标数字化、技术顾问或独立项目合作，欢迎附上希望解决的问题、时间和预期交付物。','services.html','了解企业服务'),
+        'lighting-av':('独立声光电技术顾问','开业前，先把场地看清楚。','从项目定位、点位规划、设备清单与预算到现场联调和验收，分别核对灯光、音响、LED 显示与控制的配合。可提供技术咨询、采购协助和验收建议。','articles/bar-av-lighting-delivery.html','阅读工程复盘'),
+        'portfolio':('工程与技术作品集','从图纸到可以使用的工具。','参与过商业娱乐空间声光电项目的需求对接、方案深化、预算核算、施工协调和联调验收。现在也把流程拆解的经验用于报价模型、内容工作台和公开线索整理。','projects.html','查看完整项目'),
+        'ai-solutions':('AI 与流程优化','哪里值得引入 AI？','先检查现有表格、操作顺序和例外情况。规则明确的部分可以用公式和脚本，文字提取、归纳等环节再选用模型。每个结果都要有人核对。','articles/enterprise-ai-nonstandard-automation.html','阅读数字化实践'),
+        'future-lab':('未来产业研究室','把想法放回现实里验证。','早期的工程经验、AI 认知边界和 GEO 观察都收录在博客。正在尝试的工作方式和小工具记录在实验室。','lab.html','进入实验室')}
+    for slug,(title,subtitle,desc,href,label) in legacy.items():
+        page(slug+'.html',LEGACY_PAGES[slug],title,desc,f'<div class="reader"><div class="eyebrow">NexoLife.</div><h1>{title}</h1><h2>{subtitle}</h2><p>{desc}</p><div class="actions">{link(href,label,"btn")}{link("about.html#contact","联系我")}{link("blog.html","全部文章")}</div></div>')
+
+def listing(name):
+    records=load(name)
+    ids=[x['id'] for x in records]
+    if len(ids)!=len(set(ids)) or any(not re.fullmatch('[a-z0-9-]+',x) for x in ids):raise ValueError('invalid or duplicate id')
+    return [x for x in records if x.get('status')!='隐藏']
+def build(site,export=None):
+    global base,posts,pages,projects,catalog,labs,media,bodies,index,year
+    base=site.rstrip('/')
+    url(base)
+    if set(NAV) != set('index blog projects lab videos services personal-services about'.split()):raise ValueError('invalid navigation')
+    url(CFG['contact'])
+    pages,posts,bodies,index,sources={},[],{},{},[]
+    for source in sorted((ROOT/'content/posts').glob('*.md')):
+        meta,body=read_post(source)
+        if meta['author']!=AUTHOR or meta.get('status')!='published':raise ValueError('Private or unapproved source in public directory')
+        slug=meta['slug']
+        if slug in index:raise ValueError('duplicate slug')
+        path='articles/'+slug+'.html'
+        rendered=markdown(body,meta['title'])
+        bodies[slug]=rendered
+        text=plain(rendered)
+        count=len(re.findall(r'[\u3400-\u9fff]|[a-zA-Z0-9]+',text))
+        cover=meta.get('cover','assets/photos/share.jpg')
+        if not re.fullmatch('assets/[a-zA-Z0-9_./-]+',cover) or '..' in cover or not (ROOT/cover).is_file():raise ValueError('cover')
+        p=dict(meta,minutes=max(1,(count+349)//350),path=path,url=base+'/'+path,text=text,cover=cover,cover_url=base+'/'+cover)
+        posts.append(p)
+        index[slug]=p
+        sources.append((source,{'file':'posts/'+source.name,'article_path':path,'metadata':meta}))
+    posts.sort(key=lambda p:p['date'],reverse=True)
+    year=max([p['date'][:4]for p in posts]+['2026'])
+    projects,labs,media=map(listing,('projects','experiments','media'))
+    catalog=sorted(listing('services'),key=lambda s:int(s['order']))
+    homepage()
+    blog()
+    work()
+    services()
+    about()
+    for path,html in pages.items():write(ROOT/path,html)
+    for subdir in ('articles','help','projects'):
+        for path in (ROOT/subdir).glob('*.html'):
+            if path.relative_to(ROOT).as_posix() not in pages and 'assets/mark.svg' in path.read_text():
+                path.unlink()
+    sitemap=ET.Element('urlset',xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for path in pages:
+        n=ET.SubElement(sitemap,'url')
+        ET.SubElement(n,'loc').text=base+'/'+('' if path=='index.html' else path)
+    rss=ET.Element('rss',version='2.0')
+    ch=ET.SubElement(rss,'channel')
+    for k,v in dict(title=CFG['brand']+' · '+AUTHOR,link=base+'/',description=CFG['description'],language='zh-CN').items():ET.SubElement(ch,k).text=v
+    for p in posts:
+        item=ET.SubElement(ch,'item')
+        for k,v in dict(title=p['title'],link=p['url'],guid=p['url'],description=p['summary'],category=p['category'],pubDate=format_datetime(datetime.fromisoformat(p['date']).replace(tzinfo=timezone.utc),usegmt=True)).items():ET.SubElement(item,k).text=v
+    for filename,tree in [('rss.xml',rss),('sitemap.xml',sitemap)]:
+        ET.indent(tree)
+        write(ROOT/filename,ET.tostring(tree,encoding='unicode')+'\n')
+    write(ROOT/'robots.txt',f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n')
+    write(ROOT/'search-index.json',dump(posts))
+    write(ROOT/'availability.json',dump({s['id']:s['mode'] for s in catalog if s['status']!='暂停'}))
+    print(len(pages),'pages,',len(posts),'articles,',len(catalog),'services')
     if export:
-        (export / 'posts').mkdir(parents=True, exist_ok=True)
-        for source, record in sources:
-            target = export / record['file']
-            if source.resolve() != target.resolve():
-                shutil.copyfile(source, target)
-        write(export / 'manifest.json', dump({
-            'version': 1, 'site_url': base, 'posts': [record for _, record in sources],
-        }))
-        print(f'Exported {len(sources)} Markdown sources and manifest.json to {export}.')
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--site-url', default=os.environ.get('SITE_URL') or DEFAULT_URL)
-    parser.add_argument('--export', type=Path, metavar='DIR')
-    args = parser.parse_args()
-    base = args.site_url.rstrip('/')
-    url = urlsplit(base)
-    if url.scheme not in ('http', 'https') or not url.hostname or url.username or url.query or url.fragment:
-        parser.error('--site-url must be an HTTP(S) base URL without credentials, query or fragment')
-    build(base, args.export)
-
-
-if __name__ == '__main__':
-    main()
+        for source,record in sources:write(export/record['file'],source.read_text())
+        write(export/'manifest.json',dump(dict(version=1,site_url=base,posts=[r for _,r in sources])))
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--site-url',default=os.environ.get('SITE_URL') or DEFAULT_URL)
+    parser.add_argument('--export',type=Path)
+    args=parser.parse_args()
+    build(args.site_url,args.export)

@@ -1,18 +1,13 @@
 ---
-id: card-mcp-creator-20261214-ai-productivity-illusion
 title: 为什么越沉迷AI，越感觉自己无所不能，却又一事无成？
 slug: ai-productivity-illusion
 date: 2026-12-14
 updated: 2026-12-14
 author: 悲情大菠萝
-category: 深度思考
-tags:
-  - 人工智能
-  - AI时代
-  - 深度思考
-  - 自我成长
+category: AI时代的自我审视
+tags: [人工智能, AI时代, 深度思考, 自我成长, 生活与思考]
 summary: AI降低了获得成就感的成本，却不一定让现实目标更快达成。从目标进展感、认知错觉和生产性拖延出发，重新审视人与AI的关系。
-source: 原创深度随笔
+source: 原创
 cover: assets/images/ai-productivity-illusion/01-cover-16x9.jpg
 status: published
 ---

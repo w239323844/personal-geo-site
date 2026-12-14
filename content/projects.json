@@ -1,0 +1,86 @@
+[
+  {
+    "id": "personal-aios",
+    "title": "Personal AIOS",
+    "status": "已使用",
+    "background": "我想让今天的工作能接上昨天的思路。",
+    "problem": "任务、笔记和交付文件放在不同地方，隔上几天就得从头回忆。",
+    "method": "把原始材料、当天的任务和做完的证据分开整理，保留离线时也能用的交接记录。",
+    "result": "已用于自己的日常任务整理、进度核对和工作复盘。",
+    "next": "继续减少重复记录，让每一条判断都能找回依据。",
+    "post": "personal-aios-reality",
+    "cover": "desk"
+  },
+  {
+    "id": "seekatlas",
+    "title": "SeekAtlas · B2B 线索雷达",
+    "status": "已使用",
+    "background": "找一个合适的项目，常常先要看完许多重复的公告。",
+    "problem": "同一条信息在不同渠道转发，更新和截止时间很容易错过。",
+    "method": "整理行业公开渠道和招投标公告，按来源去重、分类，保留原文供人工判断。",
+    "result": "日常可以按线索检查来源、去重结果和下一步，不自动替人作出商务承诺。",
+    "next": "把失效信息与重复公告分得更清楚。",
+    "post": "geo-and-ai-custom-industry",
+    "cover": "street"
+  },
+  {
+    "id": "creator-studio",
+    "title": "Creator Studio · 内容创作工作台",
+    "status": "已使用",
+    "background": "同一篇文字，在博客、手机和视频里有不同的节奏。",
+    "problem": "母稿改了几次以后，很难说清哪个封面配过哪个版本。",
+    "method": "保留完整母稿与素材，把平台稿、封面比例、预览和发布回读关联起来。",
+    "result": "已有博客母稿、抖音长文及发布记录，可以对照同一篇文字在两个平台上的呈现。",
+    "next": "把手机阅读反馈带回下一次编辑，尤其注意标题裁切和段落留白。",
+    "post": "ai-productivity-illusion",
+    "cover": "lamp"
+  },
+  {
+    "id": "field-notes",
+    "title": "成为自己的 FDE",
+    "status": "实验中",
+    "background": "现场工程教会我，图纸永远不能代替到现场看一眼。",
+    "problem": "习惯先装一个工具，过几天才发现每天最费时间的步骤还在。",
+    "method": "把一次询价、一次整理或一次发布从头走完，先改最费劲的一步。",
+    "result": "已把这套观察方法写成企业非标自动化文章，也用在自己的创作流程里。",
+    "next": "继续记录小工具交回使用者之后出现的问题。",
+    "post": "enterprise-ai-nonstandard-automation",
+    "cover": "fog"
+  },
+  {
+    "id": "quotation",
+    "title": "阶梯报价与办公自动化",
+    "status": "已使用",
+    "background": "同一件产品在不同数量下，采购和运输条件都可能变化。",
+    "problem": "价格表里一个复制错位的数字，就可能带歪整份报价。",
+    "method": "分开录入条件、计算结果和例外项，按数量核对成本，再标出毛利异常。",
+    "result": "已在报价核算中用规则检查异常，最终价格保留人工确认。",
+    "next": "整理脱敏样表，用来回放容易算错的情况。",
+    "post": "cognitive-boundary-ai",
+    "cover": "desk"
+  },
+  {
+    "id": "knowledge",
+    "title": "个人知识库与资料检索",
+    "status": "实验中",
+    "background": "写文章时，我经常记得一句话，却忘了它出自哪里。",
+    "problem": "只留下摘要，过后很难分清原话和自己的理解。",
+    "method": "把来源、摘录和个人笔记分开保存，沿着原始资料复核。",
+    "result": "已在日常写作中使用带来源的记录，检索和归档方式仍在调整。",
+    "next": "观察隔几个月能否准确找回某段原文。",
+    "post": "personal-aios-reality",
+    "cover": "forest"
+  },
+  {
+    "id": "lighting",
+    "title": "商业空间的光与声音",
+    "status": "已使用",
+    "background": "一家店开业前，音响、舞美和装修都在赶同一张时间表。",
+    "problem": "点位、设备预算和施工条件往往分散在不同图纸里。",
+    "method": "把灯光、扩声、显示和控制放在同一份点位与预算核对清单里。",
+    "result": "有商业娱乐空间的方案、现场协调、联调与验收经历，已整理为公开复盘。",
+    "next": "继续整理不同场地共用的前期沟通清单。",
+    "post": "bar-av-lighting-delivery",
+    "cover": "dusk"
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "brand": "NexoLife.",
+  "title": "探索技术，也探索生活。",
+  "subtitle": "关于人工智能、独立创造、现实世界，以及如何过上自己想要的生活。",
+  "intro": "我对新技术保持好奇，也对真实的生活保持敬畏。这里记录我的思考、实践、作品和一些尚未找到答案的问题。",
+  "description": "悲情大菠萝的个人杂志。记录 AI 实践、独立开发、工程现场和生活里的思考，也提供企业咨询与多管局个人服务。",
+  "contact": "https://www.douyin.com/user/MS4wLjABAAAAZ_83_Fe6ZaEdyttC0ZsiXc_eEAuUEm9UMqCUmMRJLEhA9vaFVOMSakVHaMGIfwvV",
+  "base": "https://w239323844.github.io/personal-geo-site",
+  "endpoint": "https://nexolife-inquiries.shabidong21.chatgpt.site/v1/inquiries",
+  "nav": {
+    "index": "首页",
+    "blog": "博客",
+    "projects": "项目",
+    "lab": "实验室",
+    "videos": "视频作品",
+    "services": "企业服务",
+    "personal-services": "找我帮忙",
+    "about": "关于我"
+  }
+}
