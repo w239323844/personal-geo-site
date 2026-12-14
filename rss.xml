@@ -1,53 +1,53 @@
 <rss version="2.0">
   <channel>
     <title>NexoLife. · 悲情大菠萝</title>
-    <link>https://w239323844.github.io/personal-geo-site/</link>
+    <link>https://nexolife.top/</link>
     <description>悲情大菠萝的个人杂志。记录 AI 实践、独立开发、工程现场和生活里的思考，也提供企业咨询与多管局个人服务。</description>
     <language>zh-CN</language>
     <item>
       <title>为什么越沉迷AI，越感觉自己无所不能，却又一事无成？</title>
-      <link>https://w239323844.github.io/personal-geo-site/articles/ai-productivity-illusion.html</link>
-      <guid>https://w239323844.github.io/personal-geo-site/articles/ai-productivity-illusion.html</guid>
+      <link>https://nexolife.top/articles/ai-productivity-illusion.html</link>
+      <guid>https://nexolife.top/articles/ai-productivity-illusion.html</guid>
       <description>AI降低了获得成就感的成本，却不一定让现实目标更快达成。从目标进展感、认知错觉和生产性拖延出发，重新审视人与AI的关系。</description>
       <category>AI时代的自我审视</category>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>企业 AI 落地，其实就是数字世界里的非标自动化</title>
-      <link>https://w239323844.github.io/personal-geo-site/articles/enterprise-ai-nonstandard-automation.html</link>
-      <guid>https://w239323844.github.io/personal-geo-site/articles/enterprise-ai-nonstandard-automation.html</guid>
+      <link>https://nexolife.top/articles/enterprise-ai-nonstandard-automation.html</link>
+      <guid>https://nexolife.top/articles/enterprise-ai-nonstandard-automation.html</guid>
       <description>工厂里用导向槽把倒置瓶子翻正、用振动盘让螺丝统一朝向，本质上是物理世界的非标自动化；企业 AI 落地则是数字世界里的非标自动化——先看现场、拆动作、选最简单可靠的工具，不为了用 AI 而用 AI。</description>
       <category>成为自己的FDE</category>
       <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>做酒吧声光电，最值钱的不是画效果图：从投资预算、设备选型到施工调试的避坑清单</title>
-      <link>https://w239323844.github.io/personal-geo-site/articles/bar-av-lighting-delivery.html</link>
-      <guid>https://w239323844.github.io/personal-geo-site/articles/bar-av-lighting-delivery.html</guid>
+      <link>https://nexolife.top/articles/bar-av-lighting-delivery.html</link>
+      <guid>https://nexolife.top/articles/bar-av-lighting-delivery.html</guid>
       <description>酒吧、夜店、KTV娱乐空间声光电系统整体解决方案实战复盘：投资预算配置、灯光音响LED特效设备选型、施工技术交底避坑与联合调试验收指南。</description>
       <category>历史工程实践</category>
       <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>11 年工程老兵用 AI：越懂“认知边界”，越不敢把全部交给自动化</title>
-      <link>https://w239323844.github.io/personal-geo-site/articles/cognitive-boundary-ai.html</link>
-      <guid>https://w239323844.github.io/personal-geo-site/articles/cognitive-boundary-ai.html</guid>
+      <link>https://nexolife.top/articles/cognitive-boundary-ai.html</link>
+      <guid>https://nexolife.top/articles/cognitive-boundary-ai.html</guid>
       <description>AI能写代码、能做表，但为什么真正干过工程项目的人反而对全自动保持克制？聊聊个人与企业的AI认知边界。</description>
       <category>AI时代的自我审视</category>
       <pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>GEO 求职与 AI 私人定制产业：中小企业真正愿意买单的不是大模型，是确定性</title>
-      <link>https://w239323844.github.io/personal-geo-site/articles/geo-and-ai-custom-industry.html</link>
-      <guid>https://w239323844.github.io/personal-geo-site/articles/geo-and-ai-custom-industry.html</guid>
+      <link>https://nexolife.top/articles/geo-and-ai-custom-industry.html</link>
+      <guid>https://nexolife.top/articles/geo-and-ai-custom-industry.html</guid>
       <description>从一线求职与传统企业数字化观察出发，拆解GEO生成式引擎优化与AI私人定制产业的真实需求。</description>
       <category>企业AI落地</category>
       <pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>为什么我用网盘和本地脚本给个人 AIOS 搭了“双通道”？</title>
-      <link>https://w239323844.github.io/personal-geo-site/articles/personal-aios-reality.html</link>
-      <guid>https://w239323844.github.io/personal-geo-site/articles/personal-aios-reality.html</guid>
+      <link>https://nexolife.top/articles/personal-aios-reality.html</link>
+      <guid>https://nexolife.top/articles/personal-aios-reality.html</guid>
       <description>一次云端限流让我意识到，原始文件和交接记录必须握在自己手里。断了网，手头的事怎么接着做？</description>
       <category>AI实践与独立开发</category>
       <pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate>

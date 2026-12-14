@@ -516,6 +516,9 @@ def build(site,export=None):
         ET.indent(tree)
         write(ROOT/filename,ET.tostring(tree,encoding='unicode')+'\n')
     write(ROOT/'robots.txt',f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n')
+    host=urlsplit(base).netloc
+    if host and not host.endswith('.github.io'):
+        write(ROOT/'CNAME',host+'\n')
     write(ROOT/'search-index.json',dump(posts))
     write(ROOT/'availability.json',dump({s['id']:s['mode'] for s in catalog if s['status']!='暂停'}))
     print(len(pages),'pages,',len(posts),'articles,',len(catalog),'services')
