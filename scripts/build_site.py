@@ -323,7 +323,7 @@ def work():
     page('lab.html','lab','实验室','可复查的个人实验记录，涉及写作排版、资料备份和报价核算。',f'<div class="wrap narrow">{heading("Field notes","实验室","记录一次试验、一个意外，或一个仍值得追问的结果。")}{experiments}</div>')
     playlist=''
     for m in media:
-        visual=photo('douyin-essay' if m['id']=='illusion' else m['cover'],m['title']+(' · 发布封面' if m['id']=='illusion' else ' · 主题配图'))
+        visual=photo(m['cover'],m['title']+(' · 发布封面' if m['cover']=='douyin-essay' else ' · 主题配图'))
         playlist+=f"""<article class="film" data-kind="{e(m['kind'])}"><div>{visual}</div><div><div class="meta">{e(m['kind'])}　 /　 抖音　 {e(m['time'])}</div><h2><a href="{url(m['url'])}">{e(m['title'])}</a></h2><div class="actions">{link(m['url'],"在抖音查看")}{link(index[m["post"]]["path"],"关联文章") if m['post'] in index else ""}</div></div></article>"""
     page('videos.html','videos','视频与图文','悲情大菠萝在抖音发布的视频、长文章和博客延伸阅读。',f"""<div class="wrap narrow">{heading('On screen','视频与图文','抖音原作与延伸阅读。视频使用主题配图，原封面见抖音。')}<div class="switch">{''.join(f'<button aria-pressed="{str(i==0).lower()}">{x}</button>' for i,x in enumerate(['全部','视频','图文']))}</div>{playlist}<p id="empty" role="status" hidden>暂无这一类作品。</p></div>""")
 
@@ -383,7 +383,7 @@ def services():
 <label>具体需求<textarea name="detail" rows="4" placeholder="想做什么？目前遇到了什么问题？" required minlength="8" maxlength="800"></textarea></label>
 <div class="pair"><label>服务方式<select name="mode">{opts(['线上','线下'])}</select></label><label>城市或大致区域<input name="area" required maxlength="40" placeholder="如广州天河，勿填门牌号"></label></div>
 <div class="pair"><label>期望时间<input name="when" required maxlength="60" placeholder="如周六下午或时间可商量"></label><label>预算范围（选填）<input name="budget" maxlength="40" placeholder="可协商"></label></div>
-<label>联系方式<input name="contact" autocomplete="off" required minlength="4" maxlength="90" placeholder="手机号、微信号或邮箱，留一项即可"></label>
+<label>联系方式<input name="contact" autocomplete="off" required minlength="4" maxlength="90" placeholder="大陆手机号、英文开头的微信号或邮箱"></label>
 <label hidden>留空<input name="company_url" tabindex="-1" autocomplete="off"></label>
 <label class="choice"><input name="consent" type="checkbox" required>我同意将以上信息交给本人联系、评估和处理本次需求。资料通过境外托管服务加密保存，可通过抖音私信申请更正或删除。</label>
 <button type="submit" class="btn">确认提交</button></form><div id="receipt" role="status" tabindex="-1"></div>"""
@@ -408,6 +408,8 @@ def about():
         'ai-solutions':('AI 与流程优化','哪里值得引入 AI？','先检查现有表格、操作顺序和例外情况。规则明确的部分可以用公式和脚本，文字提取、归纳等环节再选用模型。每个结果都要有人核对。','articles/enterprise-ai-nonstandard-automation.html','阅读数字化实践'),
         'future-lab':('未来产业研究室','把想法放回现实里验证。','早期的工程经验、AI 认知边界和 GEO 观察都收录在博客。正在尝试的工作方式和小工具记录在实验室。','lab.html','进入实验室')}
     for slug,(title,subtitle,desc,href,label) in legacy.items():
+        if href.startswith('articles/') and Path(href).stem not in index:
+            href,label='blog.html','浏览文章'
         page(slug+'.html',LEGACY_PAGES[slug],title,desc,f'<div class="reader"><div class="eyebrow">NexoLife.</div><h1>{title}</h1><h2>{subtitle}</h2><p>{desc}</p><div class="actions">{link(href,label,"btn")}{link("about.html#contact","联系我")}{link("blog.html","全部文章")}</div></div>')
 
 def listing(name):

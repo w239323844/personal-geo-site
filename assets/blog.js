@@ -103,7 +103,7 @@
   const option=service.selectedOptions[0],mode=fields.mode;
   for(const o of mode.options)o.disabled=!option.dataset.mode.includes(o.textContent);
   if(mode.selectedOptions[0]?.disabled)mode.value=[...mode.options].find(o=>!o.disabled).value;
-  $('#scope').textContent=(option.dataset.state==='仅咨询'?'仅作需求咨询，不接受实际预约。':'')+(mode.value==='线下'?'多管局线下限广州、清远，请填城市名。':'全国线上沟通。');
+  $('#scope').textContent=(option.dataset.state==='仅咨询'?'仅作需求咨询，不接受实际预约。':'')+(mode.value==='线下'?(/^(enterprise|e-biz-)/.test(service.value)?'企业现场服务需先确认出行范围。':'多管局线下限广州、清远，请填城市名。'):'全国线上沟通。');
  };
  if([...service.options].some(x=>x.value===params.get('service')))service.value=params.get('service');
  service.onchange=sync;fields.mode.onchange=sync;sync();
@@ -111,6 +111,8 @@
  form.onsubmit=async e=>{
   e.preventDefault();
   const payload=Object.fromEntries(new FormData(form));
+  if(payload.mode==='线下'&&!/^(enterprise|e-biz-)/.test(payload.service)&&!/广州|清远/.test(payload.area)){receipt.textContent='多管局线下服务请填写广州或清远及大致区域。';fields.area.focus();return}
+  if(!/^(?:[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?86[- ]?)?1[3-9][0-9]{9}|[a-z][a-z0-9_-]{3,35})$/i.test(payload.contact.trim())){receipt.textContent='请填写大陆手机号、英文开头的微信号或电子邮箱。';fields.contact.focus();return}
   Object.assign(payload,{consent:fields.consent.checked,nonce:uuid,elapsed:Date.now()-started});
   button.disabled=true;button.textContent='正在提交…';receipt.textContent='正在等待服务端确认，请稍候。';
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),20000);
