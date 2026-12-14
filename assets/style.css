@@ -280,6 +280,40 @@ nav a.active {
   margin: 1.5rem 0;
 }
 
+.article-body a {
+  word-break: break-word;
+}
+
+.article-figure {
+  margin: 24px 0;
+}
+
+.article-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.article-figure figcaption {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.article-body blockquote {
+  margin: 18px 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent-warm);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  border-radius: 0 8px 8px 0;
+}
+
 .filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
