@@ -7,6 +7,13 @@
   "contact": "https://www.douyin.com/user/MS4wLjABAAAAZ_83_Fe6ZaEdyttC0ZsiXc_eEAuUEm9UMqCUmMRJLEhA9vaFVOMSakVHaMGIfwvV",
   "base": "https://w239323844.github.io/personal-geo-site",
   "endpoint": "https://nexolife-inquiries.shabidong21.chatgpt.site/v1/inquiries",
+  "channels": {
+    "shipinhao": {
+      "enabled": false,
+      "handle": "悲情大菠萝",
+      "note": "视频号对外入口默认隐藏。把 enabled 改为 true 并重新构建，关于页会重新显示视频号留言入口。"
+    }
+  },
   "nav": {
     "index": "首页",
     "blog": "博客",

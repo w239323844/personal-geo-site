@@ -198,6 +198,27 @@ def section(t,en,more=''):
 def status(s):return f'<span class="status">{e(s)}</span>'
 def cta(s,t='提交需求'):
     return link('inquiry.html?service='+s,t,'btn')
+CREDITS=load('credits')
+def credit_list(body,cover=''):
+    seen,items=[],[]
+    scan=body+(' '+cover if cover.startswith('assets/photos/') else '')
+    for name,ext in re.findall(r'assets/photos/([a-z0-9-]+)\.(webp|jpg|png)',scan):
+        key=name+'.'+ext
+        if key in seen:continue
+        if key not in CREDITS:raise ValueError('missing credit entry for assets/photos/'+key)
+        seen.append(key);items.append(CREDITS[key])
+    return items
+def credit_block(body,prefix,cover=''):
+    items=credit_list(body,cover)
+    if not items:return ''
+    rows=''.join(f'<li><a href="{e(c["url"])}" rel="noopener">{e(c["author"])}</a><span>{e(c["license"])}</span></li>' for c in items)
+    lic=link('https://unsplash.com/license','Unsplash License','credit-link')
+    return (f'<details class="credits" id="credits"><summary>图片来源 <span>共 {len(items)} 张</span></summary>'
+            f'<ul>{rows}</ul><p>摄影作品依 {lic} 使用，按版面做尺寸适配；文章插图与抖音封面沿用原发布素材。</p></details>')
+def cover(src,alt,kicker='',prefix='',klass=''):
+    extra=(' '+klass) if klass else ''
+    mark=f'<div class="mark"><span>{e(kicker)}</span></div>' if kicker else ''
+    return f'<figure class="cover{extra}"><img src="{prefix}{e(src)}" alt="{e(alt)}" loading="lazy">{mark}</figure>'
 def plain(text):return unescape(re.sub('<[^>]+>','',text))
 def svg(k):
     paths={'rss':'<circle cx="5" cy="19" r="1.5" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/>',
@@ -206,8 +227,8 @@ def svg(k):
            'bookmark':'<path d="M6 3h12v18l-6-4-6 4z"/>'}
     return '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg>'
 
-def page(path,active,title,desc,body,cover='assets/photos/share.jpg',schema=None,klass='',canonical=None):
-    prefix='../'*path.count('/')
+def page(path,active,title,desc,body,cover='assets/photos/share.jpg',schema=None,klass='',canonical=None,absolute=False,noindex=False):
+    prefix=base+'/' if absolute else '../'*path.count('/')
     path_url=base+('/' if path=='index.html' else '/'+path)
     canon=base+'/'+canonical if canonical else path_url
     name=CFG['brand']
@@ -227,30 +248,35 @@ def page(path,active,title,desc,body,cover='assets/photos/share.jpg',schema=None
             ld.append(dict({'@context':'https://schema.org','url':canon},**item))
     data=json.dumps(ld,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     full=e(title+' · '+name)
+    robots='<meta name="robots" content="noindex,follow">' if noindex else ''
     kind='article' if active=='blog' and prefix else 'website'
     extra=f'<meta property="article:published_time" content="{e(schema["datePublished"])}">' if kind=='article' else ''
     pages[path]=f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{full}</title><meta name="description" content="{e(desc)}"><meta name="author" content="{AUTHOR}">
+<title>{full}</title><meta name="description" content="{e(desc)}"><meta name="author" content="{AUTHOR}">{robots}
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#f4f3ef">
 <link rel="canonical" href="{e(canon)}"><link rel="alternate" type="application/rss+xml" title="{e(name)} RSS" href="{prefix}rss.xml">
 <meta property="og:type" content="{kind}"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="{e(name)}">
 <meta property="og:title" content="{full}"><meta property="og:url" content="{e(canon)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{e(base+'/'+cover)}"><meta property="og:image:alt" content="{e(title)}"><meta name="twitter:card" content="summary_large_image">{extra}
-<link rel="icon" href="{prefix}assets/mark.svg"><link rel="stylesheet" href="{prefix}assets/style.css?v=21"><script defer src="{prefix}assets/blog.js?v=21"></script>
+<link rel="icon" href="{prefix}assets/mark.svg"><link rel="stylesheet" href="{prefix}assets/style.css?v=22"><script defer src="{prefix}assets/blog.js?v=22"></script>
 <script type="application/ld+json">{data}</script></head>
 <body class="{klass}"><a href="#main" class="skip">跳到正文</a><header><div class="wrap bar">{brand}
 <nav id="nav" aria-label="主导航">{header}</nav><div class="tools"><a href="{prefix}blog.html#query" aria-label="搜索文章">{svg('search')}</a><a class="feed" aria-label="订阅 RSS" href="{prefix}rss.xml">{svg('rss')}</a><button id="menu" aria-label="切换导航" aria-expanded="false" aria-controls="nav">{svg('menu')}</button></div></div></header>
 <main id="main">{body}</main>
-<footer><div class="wrap"><div>{brand}<p>© {year} 悲情大菠萝</p></div><div class="footlinks"><a href="{prefix}about.html#contact">联系我</a><a href="{prefix}about.html#credits">图像来源</a><a href="{prefix}rss.xml">RSS 订阅</a><a href="#main">回到顶部</a></div></div></footer></body></html>
+<footer><div class="wrap"><div>{brand}<p>© {year} 悲情大菠萝</p></div>{credit_block(body,prefix,cover)}<div class="footlinks"><a href="{prefix}about.html#contact">联系我</a><a href="{prefix}about.html#credits">图像来源</a><a href="{prefix}privacy.html">隐私说明</a><a href="{prefix}rss.xml">RSS 订阅</a><a href="#main">回到顶部</a></div></div></footer></body></html>
 """
+def entry_cover(p):
+    real=p['cover'].startswith('assets/images/')
+    kicker='原创插图' if real else '主题配图'
+    return cover(p['cover'],p['title']+' · '+kicker,kicker)
 def article_list(items,home=False):
     result=''
     for p in items:
         dt=p['date'].replace('-','.')
         brief=p['summary']
         if len(brief)>84:brief=brief[:82].rstrip('，。')+'…'
-        result+=f"""<article data-post="{p['slug']}" class="entry"><time datetime="{p['date']}">{dt}</time>
+        result+=f"""<article data-post="{p['slug']}" class="entry"><div class="entry-side"><time datetime="{p['date']}">{dt}</time>{entry_cover(p)}</div>
 <div><h{3 if home else 2}><a href="{p['path']}">{e(p['title'])}</a></h{3 if home else 2}><p>{e(brief)}</p><div class="meta">{e(p['category'])} <span>·</span> {p['minutes']} 分钟阅读</div></div></article>"""
     return '<div class="entries">'+result+'</div>'
 
@@ -303,6 +329,7 @@ def blog():
 {toc}<div class="prose">{text}</div><div class="tags">{tags}</div><div class="actions">{link('../rss.xml','RSS 订阅')}<button id="copy" class="line">复制文章链接</button><span id="copy-state" role="status"></span></div><div class="neighbours">{neighbours}</div><h2>延伸阅读</h2>{related}{social}</article>"""
         schema={'@type':'BlogPosting','headline':title,'datePublished':p['date'],'dateModified':p['updated'],'author':{'@type':'Person','name':AUTHOR,'url':base+'/about.html'},'articleSection':p['category'],'image':base+'/'+p['cover'],'description':p['summary'],'mainEntityOfPage':p['url'],'publisher':{'@type':'Organization','name':CFG['brand']}}
         page(p['path'],'blog',p.get('seo_title') or title,p.get('seo_description') or p['summary'],body,p['cover'],schema,'reading')
+        page_lastmod[p['path']]=p['updated']
 
 def reference(slug,prefix=''):
     if slug not in index:return ''
@@ -323,9 +350,10 @@ def work():
     page('lab.html','lab','实验室','可复查的个人实验记录，涉及写作排版、资料备份和报价核算。',f'<div class="wrap narrow">{heading("Field notes","实验室","记录一次试验、一个意外，或一个仍值得追问的结果。")}{experiments}</div>')
     playlist=''
     for m in media:
-        visual=photo(m['cover'],m['title']+(' · 发布封面' if m['cover']=='douyin-essay' else ' · 主题配图'))
+        label='原封面' if m['cover']=='douyin-essay' else '主题封面'
+        visual=cover('assets/photos/'+m['cover']+'.webp',m['title']+' · '+label,m['kind']+' · '+label)
         playlist+=f"""<article class="film" data-kind="{e(m['kind'])}"><div>{visual}</div><div><div class="meta">{e(m['kind'])}　 /　 抖音　 {e(m['time'])}</div><h2><a href="{url(m['url'])}">{e(m['title'])}</a></h2><div class="actions">{link(m['url'],"在抖音查看")}{link(index[m["post"]]["path"],"关联文章") if m['post'] in index else ""}</div></div></article>"""
-    page('videos.html','videos','视频与图文','悲情大菠萝在抖音发布的视频、长文章和博客延伸阅读。',f"""<div class="wrap narrow">{heading('On screen','视频与图文','抖音原作与延伸阅读。视频使用主题配图，原封面见抖音。')}<div class="switch">{''.join(f'<button aria-pressed="{str(i==0).lower()}">{x}</button>' for i,x in enumerate(['全部','视频','图文']))}</div>{playlist}<p id="empty" role="status" hidden>暂无这一类作品。</p></div>""")
+    page('videos.html','videos','视频与图文','悲情大菠萝在抖音发布的视频、长文章和博客延伸阅读。',f"""<div class="wrap narrow">{heading('On screen','视频与图文','抖音原作与延伸阅读。有原发布封面的用原封面，其余按主题配图重新排版。')}<div class="switch">{''.join(f'<button aria-pressed="{str(i==0).lower()}">{x}</button>' for i,x in enumerate(['全部','视频','图文']))}</div>{playlist}<p id="empty" role="status" hidden>暂无这一类作品。</p></div>""")
 
 
 def save_button(sid):
@@ -394,11 +422,13 @@ def about():
     credits={}
     for x in load('credits').values():
         credits[x['url']]=link(x['url'],x['author'])
+    channel=CFG.get('channels',{}).get('shipinhao') or {}
+    ship=f'，也可以在视频号「{e(channel.get("handle",""))}」留言' if channel.get('enabled') else ''
     page('about.html','about','关于我 · 悲情大菠萝',CFG['intro'],f"""<article class="reader">
 <div class="eyebrow">About</div><h1>我是悲情大菠萝。</h1><p>{e(CFG['intro'])}</p>{photo("cliff","薄雾中的海崖和潮水",False)}
 <div class="prose"><h2>从现场开始</h2><p>我有十余年实体工程与商业项目经验。做声光电时，图纸上画得再漂亮，也要到现场听一听，走到最后一排，看那里的人能看见什么。</p><p>现在我带着这个习惯做独立开发，试着让 AI 解决一些具体的麻烦。我也想知道，当工具真的为我省下时间，我会把这些时间留给什么？</p>
 <h2>关于 NexoLife.</h2><p>这里存放我的文章、作品和实验记录。写作时用「悲情大菠萝」这个名字。空闲时，我也以「多管局小王」的身份提供个人时间和技能服务。</p>
-<h2 id="contact">联系我</h2><p>{link(CFG["contact"],"抖音私信 · 悲情大菠萝")}，也可以在视频号「悲情大菠萝」留言。</p><div class="actions">{link('services.html','企业服务','btn')}{link('personal-services.html','找我帮忙','btn ghost')}</div>
+<h2 id="contact">联系我</h2><p>{link(CFG["contact"],"抖音私信 · 悲情大菠萝")}{ship}。</p><div class="actions">{link('services.html','企业服务','btn')}{link('personal-services.html','找我帮忙','btn ghost')}</div>
 <h2 id="credits">图像来源</h2><p>首页摄影来自 {link(load("credits")["shore.webp"]["url"],"Graddes")}。本刊采用 {link("https://unsplash.com/license","Unsplash License")} 授权的作品，按版面做尺寸适配。摄影作者包括</p><p>{'、'.join(credits.values())}。</p>
 <p>历史文章和抖音图文封面沿用原发布素材，插图不作为实拍记录。项目和视频配图用于表达主题。</p></div></article>""")
     legacy={
@@ -412,18 +442,32 @@ def about():
             href,label='blog.html','浏览文章'
         page(slug+'.html',LEGACY_PAGES[slug],title,desc,f'<div class="reader"><div class="eyebrow">NexoLife.</div><h1>{title}</h1><h2>{subtitle}</h2><p>{desc}</p><div class="actions">{link(href,label,"btn")}{link("about.html#contact","联系我")}{link("blog.html","全部文章")}</div></div>')
 
+def notfound():
+    body=f"""<div class="reader"><div class="eyebrow">404</div><h1>这一页不存在。</h1><p>链接可能已经移动，或者从未存在。可以从下面几个入口继续。</p>
+<div class="actions">{link(base+'/','回到首页','btn')}{link(base+'/blog.html','浏览文章')}{link(base+'/services.html','企业服务')}</div></div>"""
+    page('404.html','index','页面不存在 · NexoLife.','你访问的页面不存在。',body,absolute=True,noindex=True)
+def privacy():
+    body=f"""<div class="reader"><div class="eyebrow">Privacy</div><h1>隐私与数据说明</h1>
+<div class="prose"><h2>这个站点收集什么</h2><p>浏览页面不写入 Cookie，也不加载第三方统计或广告脚本。访问日志由托管平台按其政策保留。</p>
+<h2>提交需求时</h2><p>你在「提交需求」表单填写的内容会发送到本人的表单接收服务并加密保存，只用于联系、评估和安排这一次需求。请勿填写身份证、详细住址、银行卡、病历、密码或客户机密。</p>
+<p>表单数据通过境外托管服务保存，提交即表示你知晓这一点。可以通过抖音私信申请查看、更正或删除。</p>
+<h2>外部链接</h2><p>文章和作品里的抖音、Unsplash 等外部链接，由对应平台按其隐私政策处理。</p>
+<h2>图像</h2><p>摄影作品来自 Unsplash，作者与许可列在页脚的「图片来源」。文章插图与抖音封面沿用原发布素材。</p>
+<h2>联系</h2><p>{link(CFG['contact'],'抖音私信 · 悲情大菠萝')}。</p></div></div>"""
+    page('privacy.html','about','隐私与数据说明 · NexoLife.','这个站点收集什么、表单数据如何保存，以及如何申请更正或删除。',body)
+
 def listing(name):
     records=load(name)
     ids=[x['id'] for x in records]
     if len(ids)!=len(set(ids)) or any(not re.fullmatch('[a-z0-9-]+',x) for x in ids):raise ValueError('invalid or duplicate id')
     return [x for x in records if x.get('status')!='隐藏']
 def build(site,export=None):
-    global base,posts,pages,projects,catalog,labs,media,bodies,index,year
+    global base,posts,pages,projects,catalog,labs,media,bodies,index,year,page_lastmod
     base=site.rstrip('/')
     url(base)
     if set(NAV) != set('index blog projects lab videos services personal-services about'.split()):raise ValueError('invalid navigation')
     url(CFG['contact'])
-    pages,posts,bodies,index,sources={},[],{},{},[]
+    pages,posts,bodies,index,sources,page_lastmod={},[],{},{},[],{}
     for source in sorted((ROOT/'content/posts').glob('*.md')):
         meta,body=read_post(source)
         if meta['author']!=AUTHOR or meta.get('status')!='published':raise ValueError('Private or unapproved source in public directory')
@@ -449,6 +493,8 @@ def build(site,export=None):
     work()
     services()
     about()
+    notfound()
+    privacy()
     for path,html in pages.items():write(ROOT/path,html)
     for subdir in ('articles','help','projects'):
         for path in (ROOT/subdir).glob('*.html'):
@@ -456,8 +502,10 @@ def build(site,export=None):
                 path.unlink()
     sitemap=ET.Element('urlset',xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for path in pages:
+        if path=='404.html':continue
         n=ET.SubElement(sitemap,'url')
         ET.SubElement(n,'loc').text=base+'/'+('' if path=='index.html' else path)
+        if path in page_lastmod:ET.SubElement(n,'lastmod').text=page_lastmod[path]
     rss=ET.Element('rss',version='2.0')
     ch=ET.SubElement(rss,'channel')
     for k,v in dict(title=CFG['brand']+' · '+AUTHOR,link=base+'/',description=CFG['description'],language='zh-CN').items():ET.SubElement(ch,k).text=v
