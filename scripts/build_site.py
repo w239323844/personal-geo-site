@@ -102,7 +102,7 @@ def inline(value):
     return ''.join(parts)
 
 
-BLOCK = re.compile(r'^(#{1,6})\s+(.+)$|^(-{3,})$|^(\d+\.|[-+*])\s+(.+)$|^>\s?(.*)$|^```')
+BLOCK = re.compile(r'^(#{1,6})\s+(.+)$|^(-{3,})$|^(\d+\.|[-+*])\s+(.+)$|^>\s?(.*)$|^```|^!\[([^\]]*)\]\(([^\s)]+)\)\s*$')
 
 
 def markdown(body, title):
@@ -123,7 +123,7 @@ def markdown(body, title):
         match = BLOCK.match(line)
         new_kind = 'p'
         if match:
-            if match[1] or match[3]:
+            if match[1] or match[3] or match[8]:
                 new_kind = ''
             elif match[4]:
                 new_kind = 'ol' if match[4].endswith('.') else 'ul'
@@ -148,6 +148,14 @@ def markdown(body, title):
             pending.append(f'<li>{inline(match[5])}</li>')
         elif match[6] is not None:
             pending.append(match[6])
+        elif match[8]:
+            alt_text = escape(match[7])
+            img_url = match[8]
+            if urlsplit(img_url).scheme.lower() in ('', 'http', 'https') and '\\' not in img_url:
+                cap = f'<figcaption>{alt_text}</figcaption>' if alt_text else ''
+                result.append(f'<figure class="article-figure"><img src="{escape(img_url)}" alt="{alt_text}" loading="lazy">{cap}</figure>')
+            else:
+                result.append(f'<p>{escape(line)}</p>')
     if kind == 'pre':
         raise ValueError('Unclosed Markdown code fence')
     return '\n'.join(result)
@@ -211,6 +219,10 @@ def post_page(post, body):
         'dateModified': post['updated'], 'author': {'@type': 'Person', 'name': post['author']},
         'articleSection': post['category'], 'keywords': post['tags'],
     }
+    cover_meta = ''
+    if post.get('cover_url'):
+        data['image'] = post['cover_url']
+        cover_meta = f'\n  <meta property="og:image" content="{escape(post["cover_url"])}">'
     structured = dump(data).replace('<', '\\u003c')
     published, updated = post['date'], post['updated']
     tags = '、'.join(map(escape, post['tags']))
@@ -225,7 +237,7 @@ def post_page(post, body):
   <meta property="og:type" content="article">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{summary}">
-  <meta property="og:url" content="{url}">
+  <meta property="og:url" content="{url}">{cover_meta}
   <meta property="article:published_time" content="{published}">
   <meta property="article:modified_time" content="{updated}">
   <script type="application/ld+json">{structured}</script>
@@ -292,6 +304,9 @@ def build(base, export):
         path = f'articles/{slug}.html'
         public_fields = ('slug', 'title', 'date', 'updated', 'author', 'category', 'tags', 'summary', 'source')
         post = {key: meta[key] for key in public_fields}
+        if meta.get('cover'):
+            cover_rel = meta['cover'].lstrip('/')
+            post['cover_url'] = f'{base}/{cover_rel}' if not cover_rel.startswith(('http://', 'https://')) else cover_rel
         post['source'] = re.sub(r'（关联 Personal AIOS 选题 mem_[a-z0-9]+）', '', post['source'])
         html_body = markdown(body, post['title'])
         post.update(path=path, url=f'{base}/{path}', text=' '.join(unescape(re.sub(r'<[^>]+>', ' ', html_body)).split()))
