@@ -174,6 +174,21 @@ figcaption{color:var(--secondary);font-size:.9rem;line-height:1.7;padding-top:.8
 .detail+.detail{border-top:0}
 .detail h2{margin-top:16px}
 .detail .billing{color:var(--accent);font-weight:500}
+.detail-single{border-top:0;padding-top:12px}
+.detail-single h1{margin:14px 0 12px}
+.detail-single .lead{font-size:1.15rem;color:var(--ink)}
+.detail-section{margin-top:34px;padding-top:26px;border-top:1px solid var(--stroke)}
+.detail-section h2{font-size:1.28rem;margin:0 0 12px}
+.tier-list{padding-left:1.25em;margin:10px 0 14px;color:var(--secondary);line-height:1.9}
+.faq-list{display:grid;gap:12px}
+.faq-item{border-bottom:1px solid var(--stroke);padding-bottom:12px}
+.faq-item summary{cursor:pointer;font-weight:500;padding:4px 0}
+.faq-item p{margin-top:8px;font-size:.98rem}
+.related-services{display:flex;flex-wrap:wrap;gap:10px 18px}
+.related-services a{color:var(--accent);border-bottom:1px solid var(--stroke);padding-bottom:2px}
+.cat-pills{font-size:.92rem;line-height:1.8}
+.cat-pills a{color:var(--secondary)}
+.cat-pills a:hover{color:var(--accent)}
 #inquiry{margin-top:30px}
 #inquiry label{font-size:1rem;display:block;flex:1;min-width:0;margin-top:16px}
 #inquiry :is(input:not([type=checkbox]),select,textarea){width:100%;display:block;margin:6px 0}

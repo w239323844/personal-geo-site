@@ -89,6 +89,7 @@
   try{localStorage.setItem('nx-picks',JSON.stringify([...ids]))}catch{b.setAttribute('title','此浏览器无法保存，下次打开时清单会重置')}
  });
  if(finder){
+  if(params.get('cat')&&[...$('#group').options].some(o=>o.value===params.get('cat')))$('#group').value=params.get('cat');
   ids=new Set([...ids].filter(id=>all('[data-service]').some(x=>x.dataset.service===id)));
   listen(finder,mark,()=>{saved=false});
   $('#saved').onclick=()=>{saved=!saved;mark()};
@@ -103,7 +104,7 @@
   const option=service.selectedOptions[0],mode=fields.mode;
   for(const o of mode.options)o.disabled=!option.dataset.mode.includes(o.textContent);
   if(mode.selectedOptions[0]?.disabled)mode.value=[...mode.options].find(o=>!o.disabled).value;
-  $('#scope').textContent=(option.dataset.state==='仅咨询'?'仅作需求咨询，不接受实际预约。':'')+(mode.value==='线下'?(/^(enterprise|e-biz-)/.test(service.value)?'企业现场服务需先确认出行范围。':'多管局线下限广州、清远，请填城市名。'):'全国线上沟通。');
+  $('#scope').textContent=(option.dataset.state==='仅咨询'?'仅作需求咨询，不接受实际预约。':(option.dataset.state==='意向征集'||option.dataset.state==='筹备中')?'当前处于'+option.dataset.state+'阶段，暂不收款，提交后将登记意向并沟通方案。':'')+(mode.value==='线下'?(/^(enterprise|e-biz-)/.test(service.value)?'企业现场服务需先确认出行范围。':'多管局线下限广州、清远，请填城市名。'):'全国线上沟通。');
  };
  if([...service.options].some(x=>x.value===params.get('service')))service.value=params.get('service');
  service.onchange=sync;fields.mode.onchange=sync;sync();

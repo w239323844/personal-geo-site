@@ -294,7 +294,7 @@ def homepage():
 <div class="wrap narrow"><section class="block">{section('最近的思考','Latest writing',link('blog.html','全部文章'))}{article_list(posts[:4],True)}</section>
 <section class="block">{section('正在做的事情','In progress',link('projects.html','全部项目'))}<div class="ongoing">{photo('desk','黄昏窗边的一张书桌')}<div>{stuff}</div></div></section>
 <section class="block">{section('我能提供什么','Services')}<div class="two"><article><h3>企业服务</h3><p>如果同一张报价单要录入三遍，我愿意先陪你走一遍流程，再决定哪里值得改。</p>{link('services.html','了解企业服务')}</article>
-<article><h3>多管局</h3><p>电脑出了问题，长辈需要陪诊，出门几天想找人喂猫。这些日常小事可以找小王。</p>{link('personal-services.html','找我帮忙')}</article></div></section>
+<article><h3>多管局 · 干事小王</h3><p>电脑数码、AI 部署、智能硬件、创意拍摄、驾驶陪练咨询与生活照护。清远、广州线下，全国线上。</p><p class="cat-pills"><a href="personal-services.html?cat=电脑与数码#directory">数码技术</a> · <a href="personal-services.html?cat=AI%20教学与技术服务#directory">AI 技术</a> · <a href="personal-services.html?cat=智能硬件#directory">智能硬件</a> · <a href="personal-services.html?cat=文案、设计与内容创作#directory">创意制作</a> · <a href="personal-services.html?cat=汽车与摩托车#directory">驾驶服务</a> · <a href="personal-services.html?cat=宠物照护#directory">生活服务</a></p>{link('personal-services.html','进入多管局服务目录')}</article></div></section>
 <section class="block about-strip"><div><h2>关于这个空间</h2><p>{e(CFG['intro'])}</p>{link("about.html","认识我")}&emsp;{link("about.html#contact","联系我")}</div>{photo('fog','雾中安静的远山')}</section></div>""",klass="home")
 
 
@@ -359,9 +359,10 @@ def work():
 def save_button(sid):
     return f'<button class="save" type="button" data-save="{sid}" aria-pressed="false" aria-label="加入待选清单">{svg("bookmark")}</button>'
 def service_data(s):
-    return {'@type':'Service','name':s['title'],'description':s['detail'],'serviceType':s['category'],'provider':{'@type':'Person','name':AUTHOR if s['type']=='企业' else '多管局小王'},'areaServed':(['广州','清远'] if '线下' in s['mode'] else [])+(['全国线上'] if '线上' in s['mode'] else [])}
+    return {'@type':'Service','name':s['title'],'description':s['detail'],'serviceType':s['category'],'provider':{'@type':'Person','name':AUTHOR if s['type']=='企业' else '多管局干事小王'},'areaServed':(['广州','清远'] if '线下' in s['mode'] else [])+(['全国线上'] if '线上' in s['mode'] else [])}
 def services():
     groups={}
+    by_id={s['id']:s for s in catalog}
     business=''
     bizschema=[]
     for s in catalog:
@@ -377,26 +378,54 @@ def services():
 {section('可以一起解决的问题','Scope')}<div class="business">{business}</div><section class="block flow"><h2>从需求到验收</h2><ol>{''.join('<li>'+x+'</li>' for x in ['了解需求','判断可行性','明确交付和报价','实施','验收'])}</ol><div class="actions">{cta("enterprise","发起企业咨询")}{link('personal-services.html','个人帮忙请找多管局')}</div></section></div>""",schema=bizschema)
     grid=''
     for group,items in groups.items():
-        file='help/'+min((s['id'] for s in load('services') if s['category']==group and s['type']=='个人'),key=lambda x:(len(x),x))+'.html'
-        details=''
         for s in items:
             sid=s['id']
             st=s['status']
             t=e(s['title'])
-            grid+=f"""<article data-service="{sid}" data-cat="{e(group)}" data-mode="{e(s['mode'])}" data-terms="{e(s['keywords']+' '+s['detail'])}"><div><p class="meta">{e(group)}　·　{e(s['mode'])}</p><h3><a href="{file}#{sid}">{t}</a></h3><small>{e(s['billing'])}　/　{e(st)}</small></div>{save_button(sid)}</article>"""
-            act=link('../inquiry.html?service='+sid,'提交咨询' if st=='仅咨询' else '提交需求','btn') if st!='暂停' else '<strong>暂不接收新需求</strong>'
-            area={'线上':'全国线上','线下':'广州、清远线下','线上及线下':'全国线上 · 广州、清远线下'}[s['mode']]
-            details+=f"""<article id="{sid}" class="detail"><div class="meta">{e(area)}　 /　 {e(s['delivery'])}　 /　 {e(st)}</div><h2>{t}</h2><p>{e(s['detail'])}</p><p>{e(s['note'])}</p><p class="billing">{e(s['billing'])}，提前联系确认时间与费用。</p><div class="actions">{act}{save_button(sid)}</div></article>"""
-        path='enterprise-ai-nonstandard-automation' if items[0]['id'].startswith(('i','b')) else 'cognitive-boundary-ai'
-        more=reference(path,'../') if items[0]['id'][0] in 'iba' else link('../about.html#contact','其他联系方式')
-        page(file,'personal-services',group+' · 多管局',group+'。'+items[0]['note'],f"""<div class="reader service-detail"><div class="eyebrow">{link('../personal-services.html#directory','多管局 · 服务目录')}</div><h1>{e(group)}</h1>{details}<div class="actions">{link(file.split('/')[1],'浏览同类服务','all-group')}{link('../personal-services.html#notice','预约须知')}{link('../services.html','企业服务')}</div>{more}</div>""",cover='assets/photos/bike.webp',schema=[service_data(x)for x in items],klass='personal')
-    page('personal-services.html','personal-services','多管局 · 找我帮忙','多管局小王亲自接单。电脑数码、AI 教学、宠物照护和长辈陪伴。广州、清远线下，全国线上。',f"""
-<div class="wrap narrow"><section class="bureau"><div><div class="byline"><i></i> 多管局小王</div><h1>多管局</h1><h2>生活里那些不知道该找谁帮忙的事，可以来问问小王。</h2><p>我出售自己的时间，也提供自己掌握的技能。广州、清远线下，全国线上，能力范围内的事情都可以聊聊。</p><div class="actions">{link('#directory','浏览服务','btn')}{link('#notice','预约须知')}</div></div>{photo('bike','墙下停着一辆单车，阳光落在地面上',False)}</section>
+            file=f'help/{sid}.html'
+            area=s.get('area') or {'线上':'全国线上远程交付','线下':'清远市区、广州线下','线上及线下':'清远、广州线下，全国线上'}[s['mode']]
+            grid+=f"""<article data-service="{sid}" data-cat="{e(group)}" data-mode="{e(s['mode'])}" data-terms="{e(s.get('keywords','')+' '+s['detail']+' '+area)}"><div><p class="meta">{e(group)}　·　{e(s['mode'])}</p><h3><a href="{file}">{t}</a></h3><small>{e(s['billing'])}　/　{e(st)}</small></div>{save_button(sid)}</article>"""
+            act_label='提交意向' if st in ('意向征集','筹备中') else ('提交咨询' if st=='仅咨询' else '提交需求')
+            act=link('../inquiry.html?service='+sid,act_label,'btn') if st!='暂停' else '<strong>暂不接收新需求</strong>'
+            xianyu_url=s.get('xianyu_url','')
+            xianyu_link=f'<a class="line" href="{url(xianyu_url)}" rel="noopener" target="_blank">闲鱼商品页</a>' if xianyu_url else ''
+            tiers=s.get('pricing_tiers') or [s['billing']]
+            tiers_html=''.join(f'<li>{e(tier)}</li>' for tier in tiers)
+            process_steps=s.get('process') or ['沟通需求','确认报价','执行服务','验收完成']
+            process_html=''.join(f'<li>{e(step)}</li>' for step in process_steps)
+            faqs=s.get('faqs') or []
+            faqs_html=''.join(f'<details class="faq-item"><summary>{e(f["q"])}</summary><p>{e(f["a"])}</p></details>' for f in faqs)
+            rel_ids=[r for r in (s.get('related_ids') or []) if r in by_id]
+            rel_html=''.join(f'<a href="{r}.html">{e(by_id[r]["title"])}</a>' for r in rel_ids)
+            path='enterprise-ai-nonstandard-automation' if sid.startswith(('i','b')) else 'cognitive-boundary-ai'
+            more=reference(path,'../') if sid[0] in 'iba' else link('../about.html#contact','其他联系方式')
+            desc=f'{s["title"]}（{area}）。{s["detail"]} 收费参考：{s["billing"]}。由多管局干事小王提供。'
+            faq_schema={'@type':'FAQPage','mainEntity':[{'@type':'Question','name':f['q'],'acceptedAnswer':{'@type':'Answer','text':f['a']}} for f in faqs]} if faqs else None
+            svc_schema=[service_data(s)]+([faq_schema] if faq_schema else [])
+            detail_body=f"""<div class="reader service-detail">
+<div class="eyebrow">{link('../personal-services.html#directory','多管局 · 服务目录')}　/　<span>{e(group)}</span></div>
+<article id="{sid}" class="detail detail-single">
+<div class="meta">{e(area)}　 /　 {e(s['delivery'])}　 /　 {e(st)}</div>
+<h1>{t}</h1>
+<p class="lead">{e(s['detail'])}</p>
+<div class="actions">{act}{save_button(sid)}{xianyu_link}</div>
+<section class="detail-section"><h2>服务内容与适用人群</h2><p>{e(s['note'])}</p><p><strong>适用人群：</strong>{e(s.get('audience','有相关需求并希望由本人直接对接确认的个人或小微团队。'))}</p></section>
+<section class="detail-section"><h2>服务区域与方式</h2><p><strong>服务方式：</strong>{e(s['mode'])}</p><p><strong>覆盖区域：</strong>{e(area)}</p></section>
+<section class="detail-section"><h2>收费标准与报价说明</h2><ul class="tier-list">{tiers_html}</ul><p class="billing">参考标准：{e(s['billing'])}，动工前双方确认最终费用与交付范围。</p></section>
+<section class="detail-section flow"><h2>服务流程</h2><ol>{process_html}</ol></section>
+<section class="detail-section"><h2>交付与售后说明</h2><p>{e(s.get('after_sales','按双方确认标准交付，支持约定范围内的微调与答疑。'))}</p></section>
+<section class="detail-section"><h2>常见问题 FAQ</h2><div class="faq-list">{faqs_html}</div></section>
+<section class="detail-section"><h2>相关服务推荐</h2><div class="related-services">{rel_html}<a href="../personal-services.html#directory">查看全部多管局服务</a></div></section>
+</article>
+<div class="actions">{link('../personal-services.html#notice','预约须知')}{link('../services.html','企业服务')}</div>{more}</div>"""
+            page(file,'personal-services',f'{s["title"]} · {group} · 多管局干事小王',desc,detail_body,cover=s.get('cover_image','assets/photos/bike.webp'),schema=svc_schema,klass='personal')
+    page('personal-services.html','personal-services','多管局 · 干事小王 · 找我帮忙','多管局干事小王亲自接单。涵盖数码技术、AI 技术、智能硬件、创意制作、驾驶咨询与生活照护。清远、广州线下，全国线上。',f"""
+<div class="wrap narrow"><section class="bureau"><div><div class="byline"><i></i> 多管局干事小王</div><h1>多管局</h1><h2>生活里那些不知道该找谁帮忙的事，可以来问问小王。</h2><p>我出售自己的时间，也提供自己掌握的技能。清远、广州线下，全国线上，能力范围内的事情都可以聊聊。</p><div class="actions">{link('#directory','浏览服务','btn')}{link('#notice','预约须知')}</div></div>{photo('bike','墙下停着一辆单车，阳光落在地面上',False)}</section>
 <section id="directory">{section('服务目录','Directory','<button class="line" id="saved" aria-pressed="false">待选清单 (0)</button>')}
-<form id="finder" class="filter"><label class="search">{svg('search')}<input id="need" type="search" aria-label="搜索服务" placeholder="试试「喂猫」「陪诊」「Excel」"></label><select id="group" aria-label="服务分类">{opts(groups.keys(),'全部分类')}</select><select id="mode" aria-label="服务方式">{opts(['线上','线下'],'线上与线下')}</select><button type="reset">重置</button></form>
+<form id="finder" class="filter"><label class="search">{svg('search')}<input id="need" type="search" aria-label="搜索服务" placeholder="试试「喂猫」「修电脑」「MicroDuck」"></label><select id="group" aria-label="服务分类">{opts(groups.keys(),'全部分类')}</select><select id="mode" aria-label="服务方式"><option value="">线上与线下</option><option value="线上">仅限线上</option><option value="线下">包含线下</option></select><button type="reset">重置</button></form>
 <div class="hint" id="count" role="status">共 {sum(map(len,groups.values()))} 项服务</div><div class="directory">{grid}</div></section>
 <section id="notice" class="block flow"><h2>预约须知</h2><p>我在空闲时间亲自接单。请提前说明事项、时间和大致区域，按小时、按天、按项目或实际工作量报价。双方确认后再安排，提交需求不代表预约成功。</p>
-<p>广州、清远可约线下，线上可面向全国。驾驶培训、陪练及收费代驾仅接受需求咨询，资质、保险与责任核实前不安排。陪诊与宠物照护不涉及诊疗和医疗决定。</p>
+<p>广州、清远可约线下，线上可面向全国。驾驶培训、陪练及收费代驾仅接受需求咨询，资质、保险与责任核实前不安排。智能硬件（如 MicroDuck 机器鸭）目前处于意向征集阶段，实机验证及授权完成前暂不收款。陪诊与宠物照护不涉及诊疗和医疗决定。</p>
 <div class="actions">{cta("personal","说说其他需求")}{link('services.html','企业项目咨询')}</div></section></div>""",cover='assets/photos/bike.webp',klass='personal')
     choices=''
     for typ,gid,default in [('个人','personal','其他个人需求'),('企业','enterprise','综合企业咨询')]:
@@ -427,7 +456,7 @@ def about():
     page('about.html','about','关于我 · 悲情大菠萝',CFG['intro'],f"""<article class="reader">
 <div class="eyebrow">About</div><h1>我是悲情大菠萝。</h1><p>{e(CFG['intro'])}</p>{photo("cliff","薄雾中的海崖和潮水",False)}
 <div class="prose"><h2>从现场开始</h2><p>我有十余年实体工程与商业项目经验。做声光电时，图纸上画得再漂亮，也要到现场听一听，走到最后一排，看那里的人能看见什么。</p><p>现在我带着这个习惯做独立开发，试着让 AI 解决一些具体的麻烦。我也想知道，当工具真的为我省下时间，我会把这些时间留给什么？</p>
-<h2>关于 NexoLife.</h2><p>这里存放我的文章、作品和实验记录。写作时用「悲情大菠萝」这个名字。空闲时，我也以「多管局小王」的身份提供个人时间和技能服务。</p>
+<h2>关于 NexoLife.</h2><p>这里存放我的文章、作品和实验记录。写作时用「悲情大菠萝」这个名字。空闲时，我也以「多管局干事小王」的身份提供个人时间和技能服务。</p>
 <h2 id="contact">联系我</h2><p>{link(CFG["contact"],"抖音私信 · 悲情大菠萝")}{ship}。</p><div class="actions">{link('services.html','企业服务','btn')}{link('personal-services.html','找我帮忙','btn ghost')}</div>
 <h2 id="credits">图像来源</h2><p>首页摄影来自 {link(load("credits")["shore.webp"]["url"],"Graddes")}。本刊采用 {link("https://unsplash.com/license","Unsplash License")} 授权的作品，按版面做尺寸适配。摄影作者包括</p><p>{'、'.join(credits.values())}。</p>
 <p>历史文章和抖音图文封面沿用原发布素材，插图不作为实拍记录。项目和视频配图用于表达主题。</p></div></article>""")
