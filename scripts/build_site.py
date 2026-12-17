@@ -426,6 +426,7 @@ def services():
 <div class="hint" id="count" role="status">共 {sum(map(len,groups.values()))} 项服务</div><div class="directory">{grid}</div></section>
 <section id="notice" class="block flow"><h2>预约须知</h2><p>我在空闲时间亲自接单。请提前说明事项、时间和大致区域，按小时、按天、按项目或实际工作量报价。双方确认后再安排，提交需求不代表预约成功。</p>
 <p>广州、清远可约线下，线上可面向全国。驾驶培训、陪练及收费代驾仅接受需求咨询，资质、保险与责任核实前不安排。智能硬件（如 MicroDuck 机器鸭）目前处于意向征集阶段，实机验证及授权完成前暂不收款。陪诊与宠物照护不涉及诊疗和医疗决定。</p>
+<p>急事或直接沟通可联系：<strong>18565370993（电话 / 微信同号）</strong>，说明来意即可。</p>
 <div class="actions">{cta("personal","说说其他需求")}{link('services.html','企业项目咨询')}</div></section></div>""",cover='assets/photos/bike.webp',klass='personal')
     choices=''
     for typ,gid,default in [('个人','personal','其他个人需求'),('企业','enterprise','综合企业咨询')]:
@@ -444,7 +445,7 @@ def services():
 <label hidden>留空<input name="company_url" tabindex="-1" autocomplete="off"></label>
 <label class="choice"><input name="consent" type="checkbox" required>我同意将以上信息交给本人联系、评估和处理本次需求。资料通过境外托管服务加密保存，可通过抖音私信申请更正或删除。</label>
 <button type="submit" class="btn">确认提交</button></form><div id="receipt" role="status" tabindex="-1"></div>"""
-    page('inquiry.html','personal-services','提交需求 · 多管局与企业咨询','无需注册。说明事项、服务方式、大致区域和期望时间，确认后再安排。',f"""<div class="reader"><div class="eyebrow">Contact</div><h1>说说你的需求</h1><p>仅用于沟通与报价。请勿填写身份证、详细住址、银行卡、病历、密码或客户机密。提交后需另行确认时间和费用。</p>{form if endpoint else '<p>暂未开放在线提交，请通过下方抖音私信联系。</p>'}<p class="fallback">也可以通过{link(CFG["contact"],"抖音私信「悲情大菠萝」")}联系。请说明是找小王帮忙，还是咨询企业项目。</p></div>""")
+    page('inquiry.html','personal-services','提交需求 · 多管局与企业咨询','无需注册。说明事项、服务方式、大致区域和期望时间，确认后再安排。',f"""<div class="reader"><div class="eyebrow">Contact</div><h1>说说你的需求</h1><p>仅用于沟通与报价。请勿填写身份证、详细住址、银行卡、病历、密码或客户机密。提交后需另行确认时间和费用。</p>{form if endpoint else '<p>暂未开放在线提交，请通过下方联系方式沟通。</p>'}<p class="fallback">也可以直接联系手机号 / 微信：<strong><a href="tel:18565370993">18565370993</a>（微信同号）</strong>，或通过{link(CFG["contact"],"抖音私信「悲情大菠萝」")}联系。请说明是找小王帮忙，还是咨询企业项目。</p></div>""")
 
 
 def about():
@@ -457,7 +458,7 @@ def about():
 <div class="eyebrow">About</div><h1>我是悲情大菠萝。</h1><p>{e(CFG['intro'])}</p>{photo("cliff","薄雾中的海崖和潮水",False)}
 <div class="prose"><h2>从现场开始</h2><p>我有十余年实体工程与商业项目经验。做声光电时，图纸上画得再漂亮，也要到现场听一听，走到最后一排，看那里的人能看见什么。</p><p>现在我带着这个习惯做独立开发，试着让 AI 解决一些具体的麻烦。我也想知道，当工具真的为我省下时间，我会把这些时间留给什么？</p>
 <h2>关于 NexoLife.</h2><p>这里存放我的文章、作品和实验记录。写作时用「悲情大菠萝」这个名字。空闲时，我也以「多管局干事小王」的身份提供个人时间和技能服务。</p>
-<h2 id="contact">联系我</h2><p>{link(CFG["contact"],"抖音私信 · 悲情大菠萝")}{ship}。</p><div class="actions">{link('services.html','企业服务','btn')}{link('personal-services.html','找我帮忙','btn ghost')}</div>
+<h2 id="contact">联系我</h2><p>手机 / 微信：<strong><a href="tel:18565370993">18565370993</a>（微信同号）</strong>；也可通过{link(CFG["contact"],"抖音私信 · 悲情大菠萝")}{ship}。</p><div class="actions">{link('services.html','企业服务','btn')}{link('personal-services.html','找我帮忙','btn ghost')}</div>
 <h2 id="credits">图像来源</h2><p>首页摄影来自 {link(load("credits")["shore.webp"]["url"],"Graddes")}。本刊采用 {link("https://unsplash.com/license","Unsplash License")} 授权的作品，按版面做尺寸适配。摄影作者包括</p><p>{'、'.join(credits.values())}。</p>
 <p>历史文章和抖音图文封面沿用原发布素材，插图不作为实拍记录。项目和视频配图用于表达主题。</p></div></article>""")
     legacy={
@@ -482,7 +483,7 @@ def privacy():
 <p>表单数据通过境外托管服务保存，提交即表示你知晓这一点。可以通过抖音私信申请查看、更正或删除。</p>
 <h2>外部链接</h2><p>文章和作品里的抖音、Unsplash 等外部链接，由对应平台按其隐私政策处理。</p>
 <h2>图像</h2><p>摄影作品来自 Unsplash，作者与许可列在页脚的「图片来源」。文章插图与抖音封面沿用原发布素材。</p>
-<h2>联系</h2><p>{link(CFG['contact'],'抖音私信 · 悲情大菠萝')}。</p></div></div>"""
+<h2>联系</h2><p>手机 / 微信：<a href="tel:18565370993">18565370993</a>（微信同号），或{link(CFG['contact'],'抖音私信 · 悲情大菠萝')}。</p></div></div>"""
     page('privacy.html','about','隐私与数据说明 · NexoLife.','这个站点收集什么、表单数据如何保存，以及如何申请更正或删除。',body)
 
 def listing(name):
@@ -543,7 +544,10 @@ def build(site,export=None):
         for k,v in dict(title=p['title'],link=p['url'],guid=p['url'],description=p['summary'],category=p['category'],pubDate=format_datetime(datetime.fromisoformat(p['date']).replace(tzinfo=timezone.utc),usegmt=True)).items():ET.SubElement(item,k).text=v
     for filename,tree in [('rss.xml',rss),('sitemap.xml',sitemap)]:
         ET.indent(tree)
-        write(ROOT/filename,ET.tostring(tree,encoding='unicode')+'\n')
+        xml_text=ET.tostring(tree,encoding='unicode')+'\n'
+        if filename=='rss.xml':
+            xml_text='<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/xsl" href="rss.xsl"?>\n'+xml_text
+        write(ROOT/filename,xml_text)
     write(ROOT/'robots.txt',f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n')
     host=urlsplit(base).netloc
     if host and not host.endswith('.github.io'):
